@@ -1,6 +1,6 @@
 import Link from "next/link"
 import type { Metadata } from "next"
-import { ClockIcon } from "lucide-react"
+import { CheckIcon, ClockIcon } from "lucide-react"
 
 import { BookingForm } from "@/components/services/booking-form"
 import { ErrorPanel } from "@/components/shared/error-panel"
@@ -109,13 +109,20 @@ export default async function ServiceDetailsPage({
             />
           </div>
 
-          <div className="space-y-5">
-            <p className="text-sm font-medium text-brand-accent-text">
-              {service.category}
-            </p>
-            <h1 className="font-display text-[clamp(2.75rem,6vw,5rem)] leading-[0.96] font-semibold tracking-[-0.025em] text-primary">
-              {service.title}
-            </h1>
+          <div className="space-y-8">
+            <div className="space-y-4">
+              <p className="text-sm font-medium text-brand-accent-text">
+                {service.category}
+              </p>
+              <h1 className="font-display text-[clamp(2.75rem,6vw,5rem)] leading-[0.96] font-semibold tracking-[-0.025em] text-primary">
+                {service.title}
+              </h1>
+              {service.summary ? (
+                <p className="max-w-2xl text-lg leading-relaxed text-foreground/90 sm:text-xl">
+                  {service.summary}
+                </p>
+              ) : null}
+            </div>
 
             <div className="flex flex-wrap items-center gap-6 border-y border-border py-5">
               <div>
@@ -128,15 +135,94 @@ export default async function ServiceDetailsPage({
               <div>
                 <p className="text-xs text-muted-foreground">Duration</p>
                 <p className="mt-0.5 inline-flex items-center gap-2 text-2xl font-medium text-primary tabular-nums">
-                  <ClockIcon className="size-5 text-brand-accent-text" aria-hidden="true" />
+                  <ClockIcon
+                    className="size-5 text-brand-accent-text"
+                    aria-hidden="true"
+                  />
                   <span>{formatDuration(service.duration)}</span>
                 </p>
               </div>
             </div>
 
-            <p className="max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-              {service.description}
-            </p>
+            {/* Full Description */}
+            <div className="space-y-2.5">
+              <h2 className="font-display text-3xl font-semibold text-primary">
+                About this treatment
+              </h2>
+              <p className="max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
+                {service.description}
+              </p>
+            </div>
+
+            {/* Highlights */}
+            {service.highlights && service.highlights.length > 0 ? (
+              <div className="space-y-4">
+                <h2 className="font-display text-3xl font-semibold text-primary">
+                  Highlights
+                </h2>
+                <ul className="grid gap-3 sm:grid-cols-2">
+                  {service.highlights.map((item) => (
+                    <li
+                      key={item}
+                      className="flex items-start gap-3 rounded-xl bg-surface-subtle/70 p-4 text-sm leading-relaxed text-foreground sm:text-base"
+                    >
+                      <CheckIcon
+                        className="mt-0.5 size-4 shrink-0 text-brand-accent-text"
+                        aria-hidden="true"
+                      />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+
+            {/* Treatment Steps */}
+            {service.steps && service.steps.length > 0 ? (
+              <div className="space-y-4">
+                <h2 className="font-display text-3xl font-semibold text-primary">
+                  What to expect
+                </h2>
+                <ol className="divide-y divide-border">
+                  {service.steps.map((step, index) => (
+                    <li key={step} className="flex items-baseline gap-5 py-4">
+                      <span className="font-display text-3xl leading-none font-medium text-brand-accent-text tabular-nums">
+                        {String(index + 1).padStart(2, "0")}
+                      </span>
+                      <span className="text-base leading-relaxed text-foreground">
+                        {step}
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            ) : null}
+
+            {/* Preparation Notes */}
+            {service.prepNotes ? (
+              <div className="space-y-2 rounded-xl bg-surface-subtle p-6">
+                <h2 className="font-display text-2xl font-semibold text-primary">
+                  Before your visit
+                </h2>
+                <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
+                  {service.prepNotes}
+                </p>
+              </div>
+            ) : null}
+
+            {/* Tags */}
+            {service.tags && service.tags.length > 0 ? (
+              <div className="flex flex-wrap gap-2 pt-2">
+                {service.tags.map((tag) => (
+                  <span
+                    key={tag}
+                    className="rounded-full bg-surface-subtle px-3.5 py-1.5 text-xs font-medium text-muted-foreground capitalize"
+                  >
+                    {tag}
+                  </span>
+                ))}
+              </div>
+            ) : null}
           </div>
         </div>
 

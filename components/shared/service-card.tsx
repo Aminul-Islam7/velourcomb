@@ -59,14 +59,16 @@ export function ServiceCard({
           >
             {service.title}
           </h3>
-          <p
-            className={cn(
-              "text-sm leading-relaxed text-muted-foreground",
-              featured ? "line-clamp-3 text-base" : "line-clamp-2"
-            )}
-          >
-            {service.description}
-          </p>
+          {service.summary ? (
+            <p
+              className={cn(
+                "text-sm leading-relaxed text-muted-foreground",
+                featured ? "line-clamp-3 text-base" : "line-clamp-2"
+              )}
+            >
+              {service.summary}
+            </p>
+          ) : null}
         </div>
 
         <div className="flex items-end justify-between gap-4 pt-2">

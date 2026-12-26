@@ -10,7 +10,12 @@ export interface Service {
   title: string
   slug: string
   category: string
+  summary?: string
   description: string
+  highlights?: string[]
+  steps?: string[]
+  prepNotes?: string
+  tags?: string[]
   price: number
   duration: number
   image: string
