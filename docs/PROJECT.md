@@ -2,45 +2,72 @@
 
 ## 1. Project Overview
 
-**Velour & Comb** is a modern editorial salon and wellness appointment booking platform (built to satisfy Assignment 9 Category 002 while serving as a portfolio-grade, conversion-focused web application). Customers discover treatments across six curated service pillars, view detailed service information, submit appointment requests for specific dates and time slots, manage pending bookings, and pay for confirmed appointments via Stripe Checkout. Salon administrators manage the service catalog, confirm or cancel bookings, moderate registered customer accounts, and review verified payment transactions.
+**Velour & Comb** is a modern editorial salon and wellness appointment booking platform (Assignment 9 — Category 002) designed to convert storefront visitors and showcase portfolio-grade engineering. Customers explore treatments across six service pillars, view service details, submit appointment requests for specific dates and time slots, manage pending bookings, and pay for confirmed appointments via Stripe Checkout. Admins manage the service catalog, confirm or cancel bookings, block/unblock customers, and review verified payment transactions.
 
 **Brand Rule:** Use **Velour & Comb** consistently across all UI, copy, metadata, and documentation (superseding the generic `SalonBook` label in the assignment PDF).
 
 **Non-Goals:**
-- Multi-salon / marketplace listings or third-party vendor onboarding.
-- Manual admin payment overrides (payment status updates exclusively through verified Stripe webhook events).
-- Client-side secret handling, mock/hardcoded fallback data when APIs are down, or fake local persistence.
-- Public admin registration (admin accounts are provisioned securely outside public signup).
+- Multi-salon marketplace or third-party vendor onboarding.
+- Manual admin payment overrides (payment status updates exclusively via verified Stripe webhook events).
+- Public admin registration (admin accounts are assigned securely outside public signup).
+- Client-side secret exposure, mock API fallbacks, or fake local persistence.
 
 ## 2. Core Tech Stack
 
 - **Frontend (`velourcomb`):** Next.js `16.4.6` (App Router), React `19.3.1`, TypeScript `5.9.3`, Tailwind CSS `4.3.5`, `shadcn` (`base-luma` / `@base-ui/react`), `lucide-react`, `next-themes`, `sonner`, `react-hook-form`, `zod`, Better Auth client + `/api/auth`.
-- **Backend (`velourcomb-api`, separate repo):** Node.js, Express.js, MongoDB (+ Mongoose optional), JWT verification middleware (verifying JWTs issued by Better Auth on Next.js), Stripe Checkout + verified webhook endpoint, ImgBB image upload integration.
+- **Backend (`velourcomb-api`, separate repo):** Node.js, Express `5.3.0`, MongoDB driver `7.10.0`, `jose` (JWT/JWKS verification), `stripe`, `cors`, `dotenv`. Modular `app -> route -> middleware -> controller -> service` layout.
+- **External Services:** MongoDB, Google OAuth (via Better Auth), Stripe Checkout + Webhook, ImgBB (image hosting for uploads).
 - **Currency:** `USD` (`$`, formatted with `tabular-nums`).
 
-## 3. External Boundaries & API Contracts
+## 3. REST API Contract (`velourcomb-api`)
 
-- **Authentication Boundary:** Better Auth runs in Next.js (`/api/auth/[...all]`) with Email/Password + Google OAuth and issues JWTs/tokens verified by Express middleware on protected `velourcomb-api` routes. Role (`customer` | `admin`) and `isBlocked` enforcement happen server-side on every protected endpoint.
-- **Planned Backend API (`velourcomb-api`):** Base URL supplied via `NEXT_PUBLIC_API_URL` (client/server) or `API_URL` (server). Exact route paths will be finalized and updated here when `velourcomb-api` implementation begins.
+Authentication uses `Authorization: Bearer <jwt>` issued by Better Auth on Next.js (`/api/auth`). Express verifies the JWT against Better Auth's JWKS endpoint (`${BETTER_AUTH_URL}/api/auth/jwks`), loads the fresh user record from MongoDB `users` for authoritative `role` and `isBlocked` enforcement, and returns `401` (missing/invalid token) or `403` (blocked user or insufficient role).
 
-| Domain | Intended Operations | Access |
-| :--- | :--- | :--- |
-| Services | List active services (search, category filter, price sort), get service by ID | Public (`GET` list), Authenticated (`GET` details) |
-| Admin Services | Create, update, delete, toggle active/inactive, upload image via ImgBB | Admin only |
-| Appointments | Create request (`Pending` / `Unpaid`), list own, cancel own (`Pending` only) | Authenticated Customer (unblocked) |
-| Admin Appointments | List all, confirm (`Pending` only), cancel (`Pending` or `Confirmed`) | Admin only |
-| Payments | Create Stripe Checkout session for `Confirmed` + `Unpaid` appointment; handle Stripe webhook (`Paid` + transaction insert) | Customer (checkout), Stripe signature (webhook) |
-| Users & Profile | Update own profile (`name`, `image`, basic editable fields like `phone`); Admin list/block/unblock customers | Authenticated Self / Admin |
-| Transactions | View verified payment transactions | Admin only |
+### Services (6)
 
-## 4. Canonical Data Models
+| Method | Endpoint | Access | Behavior |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/services` | Public | Returns active services with `?search=`, `?category=`, `?sort=price_asc\|price_desc`, `?featured=true`. |
+| `GET` | `/api/services/admin` | Admin | Returns all services (active + inactive) with the same query filters. |
+| `GET` | `/api/services/:id` | Authenticated | Returns single service details (accepts `_id` or `slug`; `404` on invalid/missing ID; non-admins cannot view inactive services). |
+| `POST` | `/api/services` | Admin | Creates a new service (validates positive `price` & `duration`, default `status: "active"`, auto-generates unique `slug`). |
+| `PATCH` | `/api/services/:id` | Admin | Updates service details, `status` (`active`/`inactive`), or `isFeatured`. |
+| `DELETE` | `/api/services/:id` | Admin | Deletes a service. |
 
-Canonical TypeScript types and Zod schemas will live in `lib/types/` and `lib/schemas/` as features are built. Core MongoDB collections mandated by the specification:
+### Appointments (4)
 
-- **`users` (Better Auth managed + custom fields):** `name`, `email`, `image`, `role` (`"customer" | "admin"`), `isBlocked` (`boolean`), optional editable profile fields (`phone`).
-- **`services`:** `serviceName`, `category` (one of the 6 pillars below), `description`, `price` (positive `number`, USD), `duration` (positive `number`, minutes), `image` (ImgBB URL via file upload only), `status` (`"active" | "inactive"`, default `"active"`), `createdAt`.
-- **`appointments`:** `serviceId`, `customerId`, `appointmentDate`, `timeSlot`, `message` (optional), `servicePrice` (snapshot in USD), `paymentStatus` (`"unpaid" | "paid"`, default `"unpaid"`), `status` (`"pending" | "confirmed" | "cancelled"`, default `"pending"`), `createdAt`.
-- **`transactions`:** `appointmentId`, `customerId`, `amount`, `currency` (`"usd"`), `stripeSessionId`, `status` (`"paid" | "failed"`), `createdAt`.
+| Method | Endpoint | Access | Behavior |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/appointments/booked-slots` | Authenticated | Accepts `?date=YYYY-MM-DD`; returns string array of active (`pending`/`confirmed`) booked `timeSlot` values with no customer PII. |
+| `GET` | `/api/appointments` | Role-aware | Customer: returns only their own appointments. Admin: returns all appointments. Enriched with service (+ customer for Admin) details. |
+| `POST` | `/api/appointments` | Customer | Creates a `pending` / `unpaid` booking. Rejects Admins, inactive services, and duplicate active `date` + `timeSlot` (`409 Conflict`). |
+| `PATCH` | `/api/appointments/:id/status` | Role-aware | Body `{ status: "confirmed" \| "cancelled" }`. Customer: can only cancel own `pending`. Admin: can confirm `pending`, or cancel `pending`/`confirmed`. |
+
+### Payments & Transactions (3)
+
+| Method | Endpoint | Access | Behavior |
+| :--- | :--- | :--- | :--- |
+| `POST` | `/api/payments/checkout` | Customer | Verifies own appointment is `confirmed` & `unpaid`, creates Stripe Checkout Session, returns `{ url }`. |
+| `POST` | `/api/payments/webhook` | Stripe (Raw) | Verifies `stripe-signature` against raw body, marks appointment `paid`, and saves the transaction (idempotent on `stripeSessionId`). |
+| `GET` | `/api/transactions` | Role-aware | Customer: returns own payment history. Admin: returns all transactions (read-only). |
+
+### Users & Dashboard (4)
+
+| Method | Endpoint | Access | Behavior |
+| :--- | :--- | :--- | :--- |
+| `PATCH` | `/api/users/me` | Authenticated | Updates own `name`, `image`, `phone` (strictly ignores `role` and `isBlocked`). |
+| `GET` | `/api/users` | Admin | Lists all registered customers. |
+| `PATCH` | `/api/users/:id/block` | Admin | Toggles `isBlocked` on a customer (prevents self-blocking). |
+| `GET` | `/api/dashboard/stats` | Role-aware | Returns Overview counts for whichever role is logged in (Customer or Admin). |
+
+## 4. Canonical Data Models (MongoDB)
+
+Better Auth manages its own auth collections (`session`, `account`, `verification`, `jwks`). Four primary application collections:
+
+- **`users` (Better Auth managed):** `name`, `email`, `image`, `role` (`"customer" | "admin"`), `isBlocked` (`boolean`), optional `phone`.
+- **`services`:** `serviceName`, `slug`, `category` (6 pillars below), `description`, `price` (positive `number`, USD), `duration` (positive `number`, minutes), `image` (ImgBB URL via upload only), `status` (`"active" | "inactive"`, default `"active"`), `isFeatured` (`boolean`, default `false`), `createdAt`.
+- **`appointments`:** `serviceId`, `customerId`, `appointmentDate` (`YYYY-MM-DD`), `timeSlot`, `message` (optional), `servicePrice` (USD snapshot from service), `paymentStatus` (`"unpaid" | "paid"`, default `"unpaid"`), `status` (`"pending" | "confirmed" | "cancelled"`, default `"pending"`), `createdAt`.
+- **`transactions`:** `appointmentId`, `customerId`, `amount` (USD), `currency` (`"usd"`), `stripeSessionId`, `status` (`"paid" | "failed"`), `createdAt`.
 
 **Canonical Service Categories (6 Pillars):**
 1. `Hair` *(cuts, styling, coloring, treatments, scalp care)*
@@ -50,18 +77,46 @@ Canonical TypeScript types and Zod schemas will live in `lib/types/` and `lib/sc
 5. `Brows, Lashes & Grooming` *(threading, waxing, brow/lash treatments, beard & precision grooming)*
 6. `Spa & Body` *(massages, aromatherapy, body scrubs, wellness rituals)*
 
-## 5. Features, Routes & Requirements
+## 5. Assignment Requirements Checklist
 
-- **Public Routes:**
-  - `/` — Editorial storefront landing page (Hero banner, Featured active services >= 6, 6 Service Category pillars, additional conversion section, Footer).
-  - `/services` — Browse Services (active services only, search by name, filter by category, sort by price).
-  - `/login` — Credential + Google login, role-based redirect after login.
-  - `/register` — Full Name, Email, Password (`>= 6` chars, 1 uppercase, 1 lowercase), Profile Image (upload or URL), Google signup.
-- **Protected Routes (Unauthenticated -> `/login`, Blocked -> denied):**
-  - `/services/[id]` — Service Details + Appointment Booking form (Date, predefined Time Slot, optional Message; customer only; prevents inactive service booking & duplicate active slot).
-  - `/dashboard` (Customer & Admin role-isolated views: Overview, My Appointments / Manage Appointments, Manage Services + Add/Update, Manage Users, Transactions, My Profile, plus Payment Success / Cancel pages).
-- **Feedback & UI Rules:**
-  - Rely primarily on inline UI feedback (field errors, inline banners, disabled/loading states, confirmation dialogs); use `sonner` toasts sparingly for async/out-of-flow actions that would shift layout or cross routes. Never use `alert()`.
+### Pages & Navigation
+- **Navbar:** Public (`Home`, `Browse Services`, `Log in`, `Get started`) + centered `Velour & Comb` wordmark + search trigger + theme toggle. Authenticated updates immediately with role-based Dashboard link and Profile Dropdown (`User Name`, `Dashboard`, `My Profile`, `Logout`).
+- **Footer:** Logo + short description, important nav links, contact info, address & opening hours, social media links, copyright.
+- **Public Pages:** `/` (Banner, Featured active services >= 6, 6 Service Category pillars, additional conversion section), `/services` (active only, search by name, category filter, price sort), `/login`, `/register`.
+- **Protected Pages (redirect unauthenticated to `/login`, deny blocked users):**
+  - `/services/[id]` — Service details + Appointment Booking form (Customer only; invalid IDs show clear error; inactive services cannot be booked).
+  - **Customer Dashboard:** Overview (total/pending/confirmed/cancelled), My Appointments (details, cancel pending, Pay Now on confirmed+unpaid, payment status), My Profile.
+  - **Admin Dashboard:** Overview (customers, active services, total/pending/confirmed appointments, total successful payments), Manage Services (CRUD, activate/deactivate, image upload — not URL), Manage Appointments (view all, confirm pending, cancel pending/confirmed), Manage Users (view customers, block/unblock), Transactions (read-only), My Profile.
+  - **Payment Pages:** Payment Success & Payment Cancel redirect pages.
+
+### Authentication & Validation Rules
+- Better Auth with Email/Password + Google OAuth.
+- Sign Up fields: Full Name, Email, Password; auto-authenticates after account creation and redirects to optional `/register/photo` profile image upload step (authenticated `POST /api/upload` via ImgBB, skippable).
+- Password rules: min 6 characters, at least 1 uppercase letter, at least 1 lowercase letter.
+- Profile updates allow `name`, `image`, `phone` only (never `role`, `isBlocked`, or another user's profile).
+- Forms use `react-hook-form` + `zod` with server-side validation mirrored on `velourcomb-api`.
+
+### Booking & Payment Rules
+- New bookings default to `status: "pending"`, `paymentStatus: "unpaid"`, `servicePrice` snapshot from DB.
+- Prevent booking inactive services, Admins from booking, and duplicate active (`pending`/`confirmed`) appointments on the same `appointmentDate` + `timeSlot` (`409 Conflict`).
+- Customers cancel only own `pending` appointments; cannot pay for `pending` or `cancelled`.
+- Stripe Checkout creates session server-side; ONLY a verified Stripe webhook marks `paymentStatus: "paid"` and records the transaction.
+
+### Challenge Requirements
+1. Search services by name.
+2. JWT verification middleware on Express backend.
+3. Sort services by price (`price_asc` / `price_desc`).
+
+### UX, Error & Feedback Rules
+- Loading states while fetching services, loading dashboard data, creating bookings, and processing payments.
+- Proper error handling for invalid routes, failed API requests, invalid forms, unauthorized access, failed image uploads, booking conflicts, and failed/cancelled payments.
+- Prefer inline UI feedback; use `sonner` toasts sparingly for out-of-flow async outcomes. Never use `alert()`.
+
+### Delivery, Git & README Requirements
+- Separate GitHub repos: `velourcomb` (min 20 meaningful commits) and `velourcomb-api` (min 12 meaningful commits).
+- Both repos include `README.md` with: name/description, features, tech stack, install & run instructions, env var names only, live link, client & server repo links.
+- Production: no CORS / 404 / 504 errors, reload safe on all routes, Stripe webhook working live, evaluation admin account working.
+- Submit: Admin Email, Admin Password, Live Site Link, Server Repo Link, Client Repo Link.
 
 ## 6. Environment Variables
 
@@ -71,16 +126,20 @@ Names and scopes only; never record values.
 | :--- | :--- | :--- | :--- |
 | `NEXT_PUBLIC_APP_URL` | Yes | Client / Server | Public canonical URL for Velour & Comb frontend |
 | `NEXT_PUBLIC_API_URL` | Yes | Client / Server | Base URL for `velourcomb-api` Express backend |
-| `BETTER_AUTH_SECRET` | Yes | Server | Secret for signing Better Auth sessions and JWTs |
-| `BETTER_AUTH_URL` | Yes | Server | Base URL for Better Auth endpoints |
-| `MONGODB_URI` | Yes | Server | MongoDB connection string (shared/auth adapter) |
-| `GOOGLE_CLIENT_ID` | Yes | Server | Google OAuth client ID |
-| `GOOGLE_CLIENT_SECRET` | Yes | Server | Google OAuth client secret |
-| `IMGBB_API_KEY` | Yes (API) | Server | ImgBB upload key (stored on Express / server upload route) |
-| `STRIPE_SECRET_KEY` | Yes (API) | Server | Stripe secret key for Checkout sessions |
-| `STRIPE_WEBHOOK_SECRET` | Yes (API) | Server | Stripe webhook signing secret |
+| `BETTER_AUTH_URL` | Yes | Client / Server (API) | Base URL for Better Auth endpoints & JWKS verification |
+| `BETTER_AUTH_SECRET` | Yes | Server (Client app) | Secret for signing Better Auth sessions/tokens |
+| `MONGODB_URI` | Yes | Server (Client app & API) | MongoDB connection string |
+| `MONGODB_DB_NAME` | Optional | Server (Client app & API) | MongoDB database name (default `velourcomb`) |
+| `GOOGLE_CLIENT_ID` | Yes | Server (Client app) | Google OAuth client ID |
+| `GOOGLE_CLIENT_SECRET` | Yes | Server (Client app) | Google OAuth client secret |
+| `IMGBB_API_KEY` | Yes | Server (Client app) | ImgBB API key for authenticated image uploads |
+| `PORT` | Optional | Server (API) | Express server port (default `5000`) |
+| `CLIENT_URL` | Yes | Server (API) | Allowed frontend origin for CORS & Stripe redirect URLs |
+| `STRIPE_SECRET_KEY` | Yes | Server (API) | Stripe secret key for Checkout sessions |
+| `STRIPE_WEBHOOK_SECRET` | Yes | Server (API) | Stripe webhook signing secret |
 
 ## 7. Open Questions & Assumptions
 
-- **Assumed for now:** Predefined appointment `timeSlot` values (e.g., 60-minute studio windows during opening hours) and exact `velourcomb-api` REST path prefix (`/api/...`) will be confirmed when building the booking and API layers.
-- **Assumed for current milestone:** Navbar Profile Dropdown accepts an optional authenticated user prop/session contract cleanly and renders unauthenticated navigation (`Log in`, `Get started`) until Better Auth is wired.
+- **Assumed for now:** Better Auth MongoDB adapter maps its user model to the `users` collection (`user.modelName: "users"`).
+- **Confirmed:** Predefined appointment `timeSlot` values run every 30 minutes from `10:00 AM` through `8:00 PM` (21 studio slots).
+- **Confirmed:** ImgBB image upload is handled by an authenticated Next.js route handler (`POST /api/upload`) so `IMGBB_API_KEY` stays server-only and `velourcomb-api` remains focused on the 17 REST endpoints above.

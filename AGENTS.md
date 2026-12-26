@@ -46,6 +46,7 @@ Always consult and apply these skills for every feature, UI component, refactor,
 3. `ui-ux-pro-max` - Contrast, accessibility, keyboard focus, layout rhythm, and Next.js/shadcn best practices.
 4. `tailwind-design-system` - Tailwind v4 CSS-first tokens (`@theme inline`), semantic variables, dark mode, component variants.
 5. `tailwind-4-docs` - Verify Tailwind CSS v4 syntax, directives (`@theme`, `@utility`, `@custom-variant`), and gotchas against the synced snapshot.
+6. `modern-web-guidance` - Modern HTML/CSS/DOM, accessibility, forms, modals/popovers, and client-side web platform best practices.
 
 ## UI, Component & Form Standards
 
