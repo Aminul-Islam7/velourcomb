@@ -15,7 +15,7 @@ import {
 import { Button } from "@/components/ui/button"
 import { ApiError, apiRequest } from "@/lib/api"
 import { formatDuration, formatUsd } from "@/lib/format"
-import { getServerJwtToken, requireSession } from "@/lib/session"
+import { getServerJwtToken, getServerSession } from "@/lib/session"
 import type { Service } from "@/lib/types/api"
 
 export const metadata: Metadata = {
@@ -30,34 +30,13 @@ export default async function ServiceDetailsPage({
   params: Promise<{ id: string }>
 }) {
   const { id } = await params
-  const session = await requireSession(`/services/${id}`)
-
-  if (session.user.isBlocked) {
-    return (
-      <section className="container py-20">
-        <ErrorPanel
-          title="Account restricted"
-          description="Your account cannot submit new appointment requests right now. Please contact the studio concierge for help."
-          action={
-            <Button
-              shape="pill"
-              size="lg"
-              render={<Link href="/services" />}
-              nativeButton={false}
-            >
-              Browse services
-            </Button>
-          }
-        />
-      </section>
-    )
-  }
+  const session = await getServerSession()
 
   let service: Service | null = null
   let errorMessage: string | null = null
 
   try {
-    const token = await getServerJwtToken()
+    const token = session?.user ? await getServerJwtToken() : null
     service = await apiRequest<Service>(
       `/api/services/${encodeURIComponent(id)}`,
       { token, cache: "no-store" }
@@ -96,7 +75,8 @@ export default async function ServiceDetailsPage({
     )
   }
 
-  const userRole = session.user.role === "admin" ? "admin" : "customer"
+  const userRole = session?.user?.role === "admin" ? "admin" : "customer"
+  const isBlocked = Boolean(session?.user?.isBlocked)
 
   return (
     <section className="container py-10 md:py-14 lg:py-16">
@@ -162,7 +142,59 @@ export default async function ServiceDetailsPage({
 
         {/* Sticky Booking Panel */}
         <div className="lg:sticky lg:top-24">
-          <BookingForm service={service} userRole={userRole} />
+          {!session?.user ? (
+            <div className="space-y-6 rounded-2xl bg-surface-subtle p-7 sm:p-8">
+              <div className="flex items-baseline justify-between gap-4 border-b border-border pb-5">
+                <div>
+                  <h2 className="font-display text-3xl font-semibold text-primary sm:text-4xl">
+                    Reserve a slot
+                  </h2>
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    Open half-hour slots from 10:00 AM to 8:00 PM
+                  </p>
+                </div>
+                <span className="text-2xl font-semibold text-primary tabular-nums">
+                  {formatUsd(service.price)}
+                </span>
+              </div>
+              <p className="text-sm leading-relaxed text-muted-foreground">
+                Sign in or create a free account to pick your date, view live
+                slot availability, and request this appointment.
+              </p>
+              <div className="flex flex-col gap-3">
+                <Button
+                  size="lg"
+                  shape="pill"
+                  className="h-13 w-full text-base"
+                  render={
+                    <Link
+                      href={`/login?callbackUrl=${encodeURIComponent(`/services/${id}`)}`}
+                    />
+                  }
+                  nativeButton={false}
+                >
+                  Log in to book
+                </Button>
+                <Button
+                  variant="outline"
+                  size="lg"
+                  shape="pill"
+                  className="h-12 w-full"
+                  render={<Link href="/register" />}
+                  nativeButton={false}
+                >
+                  Create an account
+                </Button>
+              </div>
+            </div>
+          ) : isBlocked ? (
+            <ErrorPanel
+              title="Account restricted"
+              description="Your account cannot submit new appointment requests right now. Please contact the studio concierge for help."
+            />
+          ) : (
+            <BookingForm service={service} userRole={userRole} />
+          )}
         </div>
       </div>
     </section>

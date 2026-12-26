@@ -29,7 +29,7 @@ Authentication uses `Authorization: Bearer <jwt>` issued by Better Auth on Next.
 | :--- | :--- | :--- | :--- |
 | `GET` | `/api/services` | Public | Returns active services with `?search=`, `?category=`, `?sort=price_asc\|price_desc`, `?featured=true`. |
 | `GET` | `/api/services/admin` | Admin | Returns all services (active + inactive) with the same query filters. |
-| `GET` | `/api/services/:id` | Authenticated | Returns single service details (accepts `_id` or `slug`; `404` on invalid/missing ID; non-admins cannot view inactive services). |
+| `GET` | `/api/services/:id` | Public | Returns single active service details (accepts `_id` or `slug`; `404` on invalid/missing ID or inactive service). |
 | `POST` | `/api/services` | Admin | Creates a new service (validates positive `price` & `duration`, default `status: "active"`, auto-generates unique `slug`). |
 | `PATCH` | `/api/services/:id` | Admin | Updates service details, `status` (`active`/`inactive`), or `isFeatured`. |
 | `DELETE` | `/api/services/:id` | Admin | Deletes a service. |
