@@ -5,6 +5,11 @@ export type AppointmentStatus = "pending" | "confirmed" | "cancelled"
 export type PaymentStatus = "unpaid" | "paid"
 export type TransactionStatus = "paid" | "failed"
 
+export interface ServiceStep {
+  title: string
+  detail: string
+}
+
 export interface Service {
   _id: string
   title: string
@@ -13,7 +18,7 @@ export interface Service {
   summary?: string
   description: string
   highlights?: string[]
-  steps?: string[]
+  steps?: ServiceStep[]
   prepNotes?: string
   tags?: string[]
   price: number

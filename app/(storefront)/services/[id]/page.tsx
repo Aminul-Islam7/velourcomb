@@ -185,13 +185,21 @@ export default async function ServiceDetailsPage({
                 </h2>
                 <ol className="divide-y divide-border">
                   {service.steps.map((step, index) => (
-                    <li key={step} className="flex items-baseline gap-5 py-4">
+                    <li
+                      key={`${index}-${step.title}`}
+                      className="flex items-start gap-5 py-4"
+                    >
                       <span className="font-display text-3xl leading-none font-medium text-brand-accent-text tabular-nums">
                         {String(index + 1).padStart(2, "0")}
                       </span>
-                      <span className="text-base leading-relaxed text-foreground">
-                        {step}
-                      </span>
+                      <div className="space-y-1">
+                        <h3 className="text-base font-semibold text-primary">
+                          {step.title}
+                        </h3>
+                        <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
+                          {step.detail}
+                        </p>
+                      </div>
                     </li>
                   ))}
                 </ol>
