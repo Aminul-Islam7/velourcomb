@@ -21,7 +21,7 @@ export default async function LoginPage() {
     <div className="grid min-h-[calc(100svh-4rem)] lg:grid-cols-2">
       <div className="hidden flex-col justify-between bg-surface-subtle p-12 lg:flex xl:p-16">
         <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">
-          SoHo flagship studio open Tuesday through Sunday, 10:00 AM to 8:00 PM.
+          SoHo flagship studio open Tuesday through Sunday, 10:00 AM to 9:00 PM.
         </p>
         <div className="space-y-5">
           <h2 className="font-display text-6xl leading-[0.95] font-semibold tracking-[-0.03em] text-primary xl:text-7xl">

@@ -69,6 +69,46 @@ export function getInitials(fullName: string): string {
   return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase()
 }
 
+export const STUDIO_OPEN_MINUTES = 10 * 60
+export const STUDIO_CLOSE_MINUTES = 21 * 60
+
+export function parseTimeSlotToMinutes(slot: string): number | null {
+  const match = /^(\d{1,2}):(\d{2})\s(AM|PM)$/.exec(slot.trim())
+  if (!match) return null
+  let hour = Number(match[1])
+  const minute = Number(match[2])
+  const meridiem = match[3]
+  if (meridiem === "AM" && hour === 12) hour = 0
+  if (meridiem === "PM" && hour !== 12) hour += 12
+  return hour * 60 + minute
+}
+
+export function formatMinutesToTimeSlot(totalMinutes: number): string {
+  const hour24 = Math.floor(totalMinutes / 60)
+  const minute = totalMinutes % 60
+  const meridiem = hour24 >= 12 ? "PM" : "AM"
+  const hour12 = hour24 % 12 === 0 ? 12 : hour24 % 12
+  return `${hour12}:${String(minute).padStart(2, "0")} ${meridiem}`
+}
+
+export function getAvailableSlotStarts(duration: number): string[] {
+  const slots: string[] = []
+  for (
+    let start = STUDIO_OPEN_MINUTES;
+    start + duration <= STUDIO_CLOSE_MINUTES;
+    start += 30
+  ) {
+    slots.push(formatMinutesToTimeSlot(start))
+  }
+  return slots
+}
+
+export function formatTimeRange(startSlot: string, duration: number): string {
+  const start = parseTimeSlotToMinutes(startSlot)
+  if (start === null) return startSlot
+  return `${startSlot} – ${formatMinutesToTimeSlot(start + duration)}`
+}
+
 export function getSlotGroup(slot: string): "Morning" | "Afternoon" | "Evening" {
   const match = /^(\d+):(\d+)\s(AM|PM)$/.exec(slot)
   if (!match) return "Afternoon"

@@ -109,6 +109,7 @@ export const BOOKING_TIME_SLOTS = [
   "7:00 PM",
   "7:30 PM",
   "8:00 PM",
+  "8:30 PM",
 ] as const
 
 export const SERVICE_CATEGORY_NAMES = SERVICE_CATEGORIES.map(

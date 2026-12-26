@@ -38,7 +38,7 @@ Authentication uses `Authorization: Bearer <jwt>` issued by Better Auth on Next.
 
 | Method | Endpoint | Access | Behavior |
 | :--- | :--- | :--- | :--- |
-| `GET` | `/api/appointments/booked-slots` | Authenticated | Accepts `?date=YYYY-MM-DD`; returns string array of active (`pending`/`confirmed`) booked `timeSlot` values with no customer PII. |
+| `GET` | `/api/appointments/booked-slots` | Authenticated | Accepts `?date=YYYY-MM-DD` and optional `&duration=<min>`; returns unavailable `timeSlot[]` (duration-overlap aware across `10:00 AM`–`9:00 PM`) with no customer PII. |
 | `GET` | `/api/appointments` | Role-aware | Customer: returns only their own appointments. Admin: returns all appointments. Enriched with service (+ customer for Admin) details. |
 | `POST` | `/api/appointments` | Customer | Creates a `pending` / `unpaid` booking. Rejects Admins, inactive services, and duplicate active `date` + `timeSlot` (`409 Conflict`). |
 | `PATCH` | `/api/appointments/:id/status` | Role-aware | Body `{ status: "confirmed" \| "cancelled" }`. Customer: can only cancel own `pending`. Admin: can confirm `pending`, or cancel `pending`/`confirmed`. |
@@ -141,5 +141,5 @@ Names and scopes only; never record values.
 ## 7. Open Questions & Assumptions
 
 - **Assumed for now:** Better Auth MongoDB adapter maps its user model to the `users` collection (`user.modelName: "users"`).
-- **Confirmed:** Predefined appointment `timeSlot` values run every 30 minutes from `10:00 AM` through `8:00 PM` (21 studio slots).
+- **Confirmed:** Studio hours run `10:00 AM`–`9:00 PM` with 30-minute start times whose `[startMinutes, startMinutes + duration)` window fits before `9:00 PM` and does not overlap active (`pending`/`confirmed`) bookings.
 - **Confirmed:** ImgBB image upload is handled by an authenticated Next.js route handler (`POST /api/upload`) so `IMGBB_API_KEY` stays server-only and `velourcomb-api` remains focused on the 17 REST endpoints above.

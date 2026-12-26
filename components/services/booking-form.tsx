@@ -13,10 +13,12 @@ import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { ApiError, apiRequest } from "@/lib/api"
 import { getClientJwtToken } from "@/lib/auth-client"
-import { BOOKING_TIME_SLOTS } from "@/lib/constants"
 import {
   formatAppointmentDate,
+  formatDuration,
+  formatTimeRange,
   formatUsd,
+  getAvailableSlotStarts,
   getSlotGroup,
   getTodayDateString,
 } from "@/lib/format"
@@ -34,6 +36,10 @@ export function BookingForm({
   userRole: "customer" | "admin"
 }) {
   const today = React.useMemo(() => getTodayDateString(), [])
+  const validSlots = React.useMemo(
+    () => getAvailableSlotStarts(service.duration),
+    [service.duration]
+  )
   const [bookedSlots, setBookedSlots] = React.useState<Set<string>>(new Set())
   const [slotsLoading, setSlotsLoading] = React.useState(false)
   const [slotsError, setSlotsError] = React.useState<string | null>(null)
@@ -69,7 +75,7 @@ export function BookingForm({
       const token = await getClientJwtToken()
       if (!token) return
       const taken = await apiRequest<string[]>(
-        `/api/appointments/booked-slots?date=${encodeURIComponent(date)}`,
+        `/api/appointments/booked-slots?date=${encodeURIComponent(date)}&duration=${service.duration}`,
         { token }
       )
       setBookedSlots(new Set(taken))
@@ -90,7 +96,7 @@ export function BookingForm({
       .then((token) => {
         if (!token) return null
         return apiRequest<string[]>(
-          `/api/appointments/booked-slots?date=${encodeURIComponent(selectedDate)}`,
+          `/api/appointments/booked-slots?date=${encodeURIComponent(selectedDate)}&duration=${service.duration}`,
           { token }
         )
       })
@@ -109,7 +115,7 @@ export function BookingForm({
     return () => {
       active = false
     }
-  }, [selectedDate, userRole])
+  }, [selectedDate, service.duration, userRole])
 
   React.useEffect(() => {
     if (selectedSlot && bookedSlots.has(selectedSlot)) {
@@ -242,7 +248,7 @@ export function BookingForm({
     )
   }
 
-  const openCount = BOOKING_TIME_SLOTS.length - bookedSlots.size
+  const openCount = validSlots.filter((slot) => !bookedSlots.has(slot)).length
 
   return (
     <form
@@ -255,8 +261,9 @@ export function BookingForm({
           <h2 className="font-display text-3xl font-semibold text-primary sm:text-4xl">
             Reserve a slot
           </h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Open half-hour slots from 10:00 AM to 8:00 PM
+          <p className="mt-1 text-sm text-muted-foreground tabular-nums">
+            {formatDuration(service.duration)} session, studio open 10:00 AM –
+            9:00 PM
           </p>
         </div>
         <span className="text-2xl font-semibold text-primary tabular-nums">
@@ -310,9 +317,10 @@ export function BookingForm({
 
         <div className="space-y-4">
           {SLOT_GROUPS.map((group) => {
-            const slots = BOOKING_TIME_SLOTS.filter(
+            const slots = validSlots.filter(
               (slot) => getSlotGroup(slot) === group
             )
+            if (slots.length === 0) return null
             return (
               <div key={group} className="space-y-2">
                 <p className="text-xs font-medium text-muted-foreground">
@@ -329,7 +337,9 @@ export function BookingForm({
                         disabled={isBooked || slotsLoading}
                         aria-pressed={isSelected}
                         onClick={() =>
-                          setValue("timeSlot", slot, { shouldValidate: true })
+                          setValue("timeSlot", slot as BookingInput["timeSlot"], {
+                            shouldValidate: true,
+                          })
                         }
                         className={cn(
                           "min-h-11 rounded-lg px-2 py-2 text-xs font-medium tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:text-sm",
@@ -378,6 +388,14 @@ export function BookingForm({
 
       {/* Summary & Submit */}
       <div className="space-y-4 border-t border-border pt-5">
+        {selectedSlot ? (
+          <div className="flex items-center justify-between text-sm">
+            <span className="text-muted-foreground">Selected window</span>
+            <span className="font-semibold text-primary tabular-nums">
+              {formatTimeRange(selectedSlot, service.duration)}
+            </span>
+          </div>
+        ) : null}
         <div className="flex items-center justify-between text-sm">
           <span className="text-muted-foreground">Status after request</span>
           <span className="font-medium text-primary">

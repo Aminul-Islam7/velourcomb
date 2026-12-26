@@ -150,7 +150,8 @@ export default async function ServiceDetailsPage({
                     Reserve a slot
                   </h2>
                   <p className="mt-1 text-sm text-muted-foreground">
-                    Open half-hour slots from 10:00 AM to 8:00 PM
+                    Open 10:00 AM to 9:00 PM ({formatDuration(service.duration)}{" "}
+                    session)
                   </p>
                 </div>
                 <span className="text-2xl font-semibold text-primary tabular-nums">
