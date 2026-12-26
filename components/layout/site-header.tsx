@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { usePathname } from "next/navigation"
+import { usePathname, useRouter } from "next/navigation"
 import { MenuIcon } from "lucide-react"
 
 import { BrandMark } from "@/components/brand/brand-mark"
@@ -20,22 +20,51 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet"
+import { authClient } from "@/lib/auth-client"
 import {
   AUTH_NAV_LINKS,
   PRIMARY_NAV_LINKS,
   SERVICE_CATEGORIES,
 } from "@/lib/constants"
-import type { HeaderUser } from "@/lib/types/auth"
+import type { HeaderUser, UserRole } from "@/lib/types/auth"
 import { cn } from "@/lib/utils"
 
 interface SiteHeaderProps {
-  user?: HeaderUser | null
-  onLogout?: () => void
+  initialUser?: HeaderUser | null
 }
 
-export function SiteHeader({ user = null, onLogout }: SiteHeaderProps) {
+export function SiteHeader({ initialUser = null }: SiteHeaderProps) {
   const pathname = usePathname()
+  const router = useRouter()
   const [mobileOpen, setMobileOpen] = React.useState(false)
+  const { data: session, isPending } = authClient.useSession()
+
+  const user = React.useMemo<HeaderUser | null>(() => {
+    if (session?.user) {
+      const roleValue = (session.user as { role?: string }).role
+      const role: UserRole = roleValue === "admin" ? "admin" : "customer"
+      return {
+        id: session.user.id,
+        name: session.user.name,
+        email: session.user.email,
+        image: session.user.image ?? null,
+        role,
+      }
+    }
+    if (isPending) {
+      return initialUser
+    }
+    return null
+  }, [initialUser, isPending, session])
+
+  const dashboardHref =
+    user?.role === "admin" ? "/dashboard/admin" : "/dashboard"
+
+  async function handleLogout() {
+    await authClient.signOut()
+    router.push("/")
+    router.refresh()
+  }
 
   function isActiveRoute(href: string) {
     if (href === "/") return pathname === "/"
@@ -105,11 +134,7 @@ export function SiteHeader({ user = null, onLogout }: SiteHeaderProps) {
                     })}
                     {user && (
                       <Link
-                        href={
-                          user.role === "admin"
-                            ? "/dashboard/admin"
-                            : "/dashboard"
-                        }
+                        href={dashboardHref}
                         onClick={() => setMobileOpen(false)}
                         aria-current={
                           isActiveRoute("/dashboard") ? "page" : undefined
@@ -164,7 +189,7 @@ export function SiteHeader({ user = null, onLogout }: SiteHeaderProps) {
                         className="w-full"
                         onClick={() => {
                           setMobileOpen(false)
-                          onLogout?.()
+                          void handleLogout()
                         }}
                       >
                         Log out
@@ -218,6 +243,20 @@ export function SiteHeader({ user = null, onLogout }: SiteHeaderProps) {
                 </Link>
               )
             })}
+            {user && (
+              <Link
+                href={dashboardHref}
+                aria-current={isActiveRoute("/dashboard") ? "page" : undefined}
+                className={cn(
+                  "relative py-1.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring",
+                  isActiveRoute("/dashboard")
+                    ? "text-primary after:absolute after:inset-x-0 after:bottom-0 after:h-[1.5px] after:bg-brand-accent"
+                    : "text-muted-foreground hover:text-primary"
+                )}
+              >
+                Dashboard
+              </Link>
+            )}
           </nav>
         </div>
 
@@ -236,7 +275,11 @@ export function SiteHeader({ user = null, onLogout }: SiteHeaderProps) {
           <ThemeToggle />
 
           {user ? (
-            <UserMenu user={user} onLogout={onLogout} className="ml-0.5" />
+            <UserMenu
+              user={user}
+              onLogout={() => void handleLogout()}
+              className="ml-0.5"
+            />
           ) : (
             <div className="hidden items-center gap-1.5 pl-1 md:flex">
               <Button

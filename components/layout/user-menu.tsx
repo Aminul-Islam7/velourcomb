@@ -19,6 +19,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import { getFirstName, getInitials } from "@/lib/format"
 import type { HeaderUser } from "@/lib/types/auth"
 import { cn } from "@/lib/utils"
 
@@ -26,18 +27,6 @@ interface UserMenuProps {
   user: HeaderUser
   onLogout?: () => void
   className?: string
-}
-
-function getFirstName(fullName: string) {
-  const first = fullName.trim().split(/\s+/)[0]
-  return first || "Account"
-}
-
-function getInitials(fullName: string) {
-  const parts = fullName.trim().split(/\s+/).filter(Boolean)
-  if (parts.length === 0) return "VC"
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase()
-  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase()
 }
 
 export function UserMenu({ user, onLogout, className }: UserMenuProps) {

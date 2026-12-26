@@ -1,8 +1,6 @@
 import type { Metadata } from "next"
 import localFont from "next/font/local"
 
-import { SiteFooter } from "@/components/layout/site-footer"
-import { SiteHeader } from "@/components/layout/site-header"
 import { ThemeProvider } from "@/components/theme-provider"
 import { Toaster } from "@/components/ui/sonner"
 import { TooltipProvider } from "@/components/ui/tooltip"
@@ -92,11 +90,7 @@ export default function RootLayout({
       <body className="min-h-svh font-sans">
         <ThemeProvider>
           <TooltipProvider>
-            <div className="flex min-h-svh flex-col">
-              <SiteHeader />
-              <main className="flex-1">{children}</main>
-              <SiteFooter />
-            </div>
+            {children}
             <Toaster position="bottom-right" />
           </TooltipProvider>
         </ThemeProvider>
