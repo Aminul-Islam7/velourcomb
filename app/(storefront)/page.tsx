@@ -119,7 +119,7 @@ export default async function HomePage() {
             <div className="relative aspect-[4/5] w-full overflow-hidden rounded-2xl bg-surface-subtle shadow-ambient-hover lg:aspect-[3/4]">
               <img
                 src={heroImageService.image}
-                alt={heroImageService.serviceName}
+                alt={heroImageService.title}
                 className="h-full w-full object-cover"
               />
               <Link
@@ -131,7 +131,7 @@ export default async function HomePage() {
                     Featured treatment
                   </p>
                   <p className="truncate font-display text-2xl font-semibold text-primary">
-                    {heroImageService.serviceName}
+                    {heroImageService.title}
                   </p>
                 </div>
                 <ArrowUpRightIcon

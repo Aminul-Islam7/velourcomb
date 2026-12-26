@@ -35,7 +35,7 @@ export function ServiceCard({
       >
         <img
           src={service.image}
-          alt={service.serviceName}
+          alt={service.title}
           loading={featured ? "eager" : "lazy"}
           className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
         />
@@ -57,7 +57,7 @@ export function ServiceCard({
               featured ? "text-3xl sm:text-4xl lg:text-5xl" : "text-2xl sm:text-[28px]"
             )}
           >
-            {service.serviceName}
+            {service.title}
           </h3>
           <p
             className={cn(

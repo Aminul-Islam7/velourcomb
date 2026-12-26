@@ -110,7 +110,7 @@ export default async function AdminTransactionsPage() {
                         </div>
                       </TableCell>
                       <TableCell className="text-primary">
-                        {tx.service?.serviceName || "Salon treatment"}
+                        {tx.service?.title || "Salon treatment"}
                       </TableCell>
                       <TableCell className="text-muted-foreground tabular-nums">
                         {tx.appointment

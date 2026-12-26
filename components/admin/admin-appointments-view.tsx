@@ -183,7 +183,7 @@ export function AdminAppointmentsView() {
                     </div>
                   </TableCell>
                   <TableCell className="font-medium text-primary">
-                    {item.service?.serviceName || "Salon treatment"}
+                    {item.service?.title || "Salon treatment"}
                   </TableCell>
                   <TableCell className="text-muted-foreground tabular-nums">
                     <div>{formatAppointmentDate(item.appointmentDate)}</div>

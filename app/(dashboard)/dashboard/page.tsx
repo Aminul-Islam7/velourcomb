@@ -106,7 +106,7 @@ export default async function CustomerDashboardPage() {
                   Confirmed and ready for checkout
                 </p>
                 <h2 className="font-display text-2xl font-semibold text-primary sm:text-3xl">
-                  {nextPayable.service?.serviceName || "Salon treatment"}
+                  {nextPayable.service?.title || "Salon treatment"}
                 </h2>
                 <p className="text-sm text-muted-foreground tabular-nums">
                   {formatAppointmentDate(nextPayable.appointmentDate)} at{" "}
@@ -165,7 +165,7 @@ export default async function CustomerDashboardPage() {
                   >
                     <div className="min-w-0 space-y-1">
                       <p className="truncate font-medium text-primary">
-                        {item.service?.serviceName || "Salon treatment"}
+                        {item.service?.title || "Salon treatment"}
                       </p>
                       <p className="text-sm text-muted-foreground tabular-nums">
                         {formatAppointmentDate(item.appointmentDate)} at{" "}

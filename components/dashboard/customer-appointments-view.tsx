@@ -224,7 +224,7 @@ export function CustomerAppointmentsView() {
                 {item.service?.image ? (
                   <img
                     src={item.service.image}
-                    alt={item.service.serviceName}
+                    alt={item.service.title}
                     className="h-full w-full object-cover"
                   />
                 ) : null}
@@ -236,7 +236,7 @@ export function CustomerAppointmentsView() {
                   <StatusBadge status={item.paymentStatus} />
                 </div>
                 <h2 className="font-display text-2xl font-semibold text-primary">
-                  {item.service?.serviceName || "Salon treatment"}
+                  {item.service?.title || "Salon treatment"}
                 </h2>
                 <p className="text-sm text-muted-foreground tabular-nums">
                   {formatAppointmentDate(item.appointmentDate)} at{" "}
@@ -305,7 +305,7 @@ export function CustomerAppointmentsView() {
         <DialogContent className="sm:max-w-lg">
           <DialogHeader>
             <DialogTitle className="font-display text-3xl font-semibold text-primary">
-              {selected?.service?.serviceName || "Appointment details"}
+              {selected?.service?.title || "Appointment details"}
             </DialogTitle>
             <DialogDescription>
               Requested {formatTimestamp(selected?.createdAt)}

@@ -68,7 +68,7 @@ export function AdminServicesView() {
     resolver: zodResolver(serviceFormSchema),
     mode: "onBlur",
     defaultValues: {
-      serviceName: "",
+      title: "",
       category: SERVICE_CATEGORIES[0].slug,
       description: "",
       price: 0,
@@ -137,7 +137,7 @@ export function AdminServicesView() {
     setEditing(null)
     setFormError(null)
     reset({
-      serviceName: "",
+      title: "",
       category: SERVICE_CATEGORIES[0].slug,
       description: "",
       price: 0,
@@ -153,7 +153,7 @@ export function AdminServicesView() {
     setEditing(service)
     setFormError(null)
     reset({
-      serviceName: service.serviceName,
+      title: service.title,
       category: service.category,
       description: service.description,
       price: service.price,
@@ -345,12 +345,12 @@ export function AdminServicesView() {
                       <div className="aspect-[4/3] w-16 shrink-0 overflow-hidden rounded-md bg-surface-subtle">
                         <img
                           src={service.image}
-                          alt={service.serviceName}
+                          alt={service.title}
                           className="h-full w-full object-cover"
                         />
                       </div>
                       <span className="font-medium text-primary">
-                        {service.serviceName}
+                        {service.title}
                       </span>
                     </div>
                   </TableCell>
@@ -367,7 +367,7 @@ export function AdminServicesView() {
                     <button
                       type="button"
                       onClick={() => void handleToggleStatus(service)}
-                      aria-label={`Toggle status for ${service.serviceName}`}
+                      aria-label={`Toggle status for ${service.title}`}
                     >
                       <StatusBadge status={service.status} />
                     </button>
@@ -376,7 +376,7 @@ export function AdminServicesView() {
                     <Switch
                       checked={service.isFeatured}
                       onCheckedChange={() => void handleToggleFeatured(service)}
-                      aria-label={`Mark ${service.serviceName} as featured`}
+                      aria-label={`Mark ${service.title} as featured`}
                     />
                   </TableCell>
                   <TableCell className="text-right">
@@ -385,7 +385,7 @@ export function AdminServicesView() {
                         type="button"
                         variant="ghost"
                         size="icon-sm"
-                        aria-label={`Edit ${service.serviceName}`}
+                        aria-label={`Edit ${service.title}`}
                         onClick={() => openEdit(service)}
                       >
                         <PencilIcon className="size-4" aria-hidden="true" />
@@ -394,7 +394,7 @@ export function AdminServicesView() {
                         type="button"
                         variant="ghost"
                         size="icon-sm"
-                        aria-label={`Delete ${service.serviceName}`}
+                        aria-label={`Delete ${service.title}`}
                         onClick={() => setDeleteTarget(service)}
                       >
                         <Trash2Icon
@@ -464,12 +464,12 @@ export function AdminServicesView() {
                 id="svc-name"
                 className="h-11"
                 placeholder="e.g. Signature Balayage"
-                aria-invalid={Boolean(errors.serviceName)}
-                {...register("serviceName")}
+                aria-invalid={Boolean(errors.title)}
+                {...register("title")}
               />
-              {errors.serviceName ? (
+              {errors.title ? (
                 <p className="text-xs font-medium text-destructive" role="alert">
-                  {errors.serviceName.message}
+                  {errors.title.message}
                 </p>
               ) : null}
             </div>
@@ -623,7 +623,7 @@ export function AdminServicesView() {
           if (!open) setDeleteTarget(null)
         }}
         title="Delete this service?"
-        description={`"${deleteTarget?.serviceName || ""}" will be removed from the studio catalog permanently.`}
+        description={`"${deleteTarget?.title || ""}" will be removed from the studio catalog permanently.`}
         confirmLabel="Delete service"
         destructive
         loading={deleting}

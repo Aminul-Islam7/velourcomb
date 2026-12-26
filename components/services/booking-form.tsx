@@ -205,7 +205,7 @@ export function BookingForm({
           <p className="text-base leading-relaxed text-muted-foreground">
             Your booking request for{" "}
             <strong className="font-medium text-primary">
-              {service.serviceName}
+              {service.title}
             </strong>{" "}
             on{" "}
             <span className="tabular-nums">

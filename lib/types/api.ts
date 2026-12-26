@@ -7,7 +7,7 @@ export type TransactionStatus = "paid" | "failed"
 
 export interface Service {
   _id: string
-  serviceName: string
+  title: string
   slug: string
   category: string
   description: string
@@ -32,7 +32,7 @@ export interface ApiUser {
 
 export interface AppointmentServiceSummary {
   _id: string
-  serviceName: string
+  title: string
   category: string
   image: string
   duration: number
@@ -69,7 +69,7 @@ export interface Transaction {
   } | null
   service: {
     _id: string
-    serviceName: string
+    title: string
     category: string
   } | null
   customer?: ApiUser | null

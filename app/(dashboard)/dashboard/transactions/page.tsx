@@ -86,7 +86,7 @@ export default async function CustomerTransactionsPage() {
               {transactions.map((tx) => (
                 <TableRow key={tx._id}>
                   <TableCell className="font-medium text-primary">
-                    {tx.service?.serviceName || "Salon treatment"}
+                    {tx.service?.title || "Salon treatment"}
                   </TableCell>
                   <TableCell className="text-muted-foreground tabular-nums">
                     {tx.appointment

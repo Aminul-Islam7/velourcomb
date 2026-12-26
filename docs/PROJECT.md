@@ -65,7 +65,7 @@ Authentication uses `Authorization: Bearer <jwt>` issued by Better Auth on Next.
 Better Auth manages its own auth collections (`session`, `account`, `verification`, `jwks`). Four primary application collections:
 
 - **`users` (Better Auth managed):** `name`, `email`, `image`, `role` (`"customer" | "admin"`), `isBlocked` (`boolean`), optional `phone`.
-- **`services`:** `serviceName`, `slug`, `category` (6 pillars below), `description`, `price` (positive `number`, USD), `duration` (positive `number`, minutes), `image` (ImgBB URL via upload only), `status` (`"active" | "inactive"`, default `"active"`), `isFeatured` (`boolean`, default `false`), `createdAt`.
+- **`services`:** `title`, `slug`, `category` (6 pillars below), `summary`, `description`, `highlights`, `steps`, `prepNotes`, `tags`, `price` (positive `number`, USD), `duration` (positive `number`, minutes), `image` (ImgBB URL via upload only), `status` (`"active" | "inactive"`, default `"active"`), `isFeatured` (`boolean`, default `false`), `createdAt`.
 - **`appointments`:** `serviceId`, `customerId`, `appointmentDate` (`YYYY-MM-DD`), `timeSlot`, `message` (optional), `servicePrice` (USD snapshot from service), `paymentStatus` (`"unpaid" | "paid"`, default `"unpaid"`), `status` (`"pending" | "confirmed" | "cancelled"`, default `"pending"`), `createdAt`.
 - **`transactions`:** `appointmentId`, `customerId`, `amount` (USD), `currency` (`"usd"`), `stripeSessionId`, `status` (`"paid" | "failed"`), `createdAt`.
 

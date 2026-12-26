@@ -3,7 +3,7 @@ import { z } from "zod"
 import { SERVICE_CATEGORY_NAMES } from "@/lib/constants"
 
 export const serviceFormSchema = z.object({
-  serviceName: z
+  title: z
     .string()
     .trim()
     .min(2, "Enter a service name.")

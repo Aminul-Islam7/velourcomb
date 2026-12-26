@@ -126,7 +126,7 @@ export default async function AdminDashboardPage() {
                   >
                     <div className="min-w-0 space-y-1">
                       <p className="truncate font-medium text-primary">
-                        {item.service?.serviceName || "Salon treatment"}
+                        {item.service?.title || "Salon treatment"}
                       </p>
                       <p className="text-sm text-muted-foreground tabular-nums">
                         {item.customer?.name || "Customer"} —{" "}

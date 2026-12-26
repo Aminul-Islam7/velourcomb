@@ -113,7 +113,7 @@ export default async function ServiceDetailsPage({
           </BreadcrumbItem>
           <BreadcrumbSeparator />
           <BreadcrumbItem>
-            <BreadcrumbPage>{service.serviceName}</BreadcrumbPage>
+            <BreadcrumbPage>{service.title}</BreadcrumbPage>
           </BreadcrumbItem>
         </BreadcrumbList>
       </Breadcrumb>
@@ -124,7 +124,7 @@ export default async function ServiceDetailsPage({
           <div className="aspect-[4/3] w-full overflow-hidden rounded-2xl bg-surface-subtle shadow-ambient">
             <img
               src={service.image}
-              alt={service.serviceName}
+              alt={service.title}
               className="h-full w-full object-cover"
             />
           </div>
@@ -134,7 +134,7 @@ export default async function ServiceDetailsPage({
               {service.category}
             </p>
             <h1 className="font-display text-[clamp(2.75rem,6vw,5rem)] leading-[0.96] font-semibold tracking-[-0.025em] text-primary">
-              {service.serviceName}
+              {service.title}
             </h1>
 
             <div className="flex flex-wrap items-center gap-6 border-y border-border py-5">
