@@ -97,7 +97,7 @@ export function AdminServicesView() {
       setServices(data)
     } catch (err) {
       console.error("Failed to fetch admin services:", err)
-      setError("Could not load studio services right now.")
+      setError("Could not load salon services right now.")
     } finally {
       setLoading(false)
     }
@@ -121,7 +121,7 @@ export function AdminServicesView() {
           setError(
             err instanceof Error
               ? err.message
-              : "Could not load studio services right now."
+              : "Could not load salon services right now."
           )
         }
       })
@@ -623,7 +623,7 @@ export function AdminServicesView() {
           if (!open) setDeleteTarget(null)
         }}
         title="Delete this service?"
-        description={`"${deleteTarget?.title || ""}" will be removed from the studio catalog permanently.`}
+        description={`"${deleteTarget?.title || ""}" will be removed from the catalog permanently.`}
         confirmLabel="Delete service"
         destructive
         loading={deleting}

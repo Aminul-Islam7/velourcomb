@@ -241,7 +241,7 @@ export function AdminAppointmentsView() {
           if (!open) setCancelTarget(null)
         }}
         title="Cancel customer appointment?"
-        description="This marks the booking as cancelled and frees up the studio time slot."
+        description="This marks the booking as cancelled and frees up the time slot."
         confirmLabel="Cancel booking"
         destructive
         loading={Boolean(cancelTarget && updatingId === cancelTarget._id)}

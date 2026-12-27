@@ -1,14 +1,14 @@
-import Link from "next/link"
-import type { Metadata } from "next"
-
-import { EmptyState } from "@/components/shared/empty-state"
-import { ErrorPanel } from "@/components/shared/error-panel"
-import { StatusBadge } from "@/components/shared/status-badge"
-import { Button } from "@/components/ui/button"
-import { apiRequest } from "@/lib/api"
+import type { AdminDashboardStats, Appointment } from "@/lib/types/api"
 import { formatAppointmentDate, formatUsd } from "@/lib/format"
 import { getServerJwtToken, requireAdminSession } from "@/lib/session"
-import type { AdminDashboardStats, Appointment } from "@/lib/types/api"
+
+import { Button } from "@/components/ui/button"
+import { EmptyState } from "@/components/shared/empty-state"
+import { ErrorPanel } from "@/components/shared/error-panel"
+import Link from "next/link"
+import type { Metadata } from "next"
+import { StatusBadge } from "@/components/shared/status-badge"
+import { apiRequest } from "@/lib/api"
 
 export const metadata: Metadata = {
   title: "Admin Overview",
@@ -35,7 +35,7 @@ export default async function AdminDashboardPage() {
     ])
   } catch (err) {
     console.error("Failed to fetch admin dashboard:", err)
-    error = "Could not load studio overview stats right now."
+    error = "Could not load overview stats right now."
   }
 
   const pendingQueue = appointments.filter((item) => item.status === "pending")
@@ -45,7 +45,7 @@ export default async function AdminDashboardPage() {
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div className="space-y-1.5">
           <h1 className="font-display text-4xl font-semibold tracking-[-0.02em] text-primary sm:text-5xl">
-            Studio overview
+            Admin overview
           </h1>
           <p className="text-sm text-muted-foreground sm:text-base">
             Monitor active treatments, incoming requests, customers, and
@@ -55,7 +55,7 @@ export default async function AdminDashboardPage() {
         <Button
           size="lg"
           shape="pill"
-          className="h-12 px-7 self-start sm:self-auto"
+          className="h-12 self-start px-7 sm:self-auto"
           render={<Link href="/dashboard/admin/services" />}
           nativeButton={false}
         >

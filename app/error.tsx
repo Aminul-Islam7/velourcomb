@@ -23,7 +23,7 @@ export default function GlobalError({
       </h1>
       <p className="mt-3 max-w-md text-base leading-relaxed text-muted-foreground">
         We could not finish loading this page. Try refreshing the view or head
-        back to the studio home page.
+        back to the home page.
       </p>
       <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
         <Button

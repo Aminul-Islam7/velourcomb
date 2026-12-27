@@ -1,19 +1,15 @@
-import Link from "next/link"
-import type { Metadata } from "next"
-import { redirect } from "next/navigation"
+import type { Appointment, CustomerDashboardStats } from "@/lib/types/api"
+import { formatAppointmentDate, formatUsd, getFirstName } from "@/lib/format"
+import { getServerJwtToken, requireSession } from "@/lib/session"
 
+import { Button } from "@/components/ui/button"
 import { EmptyState } from "@/components/shared/empty-state"
 import { ErrorPanel } from "@/components/shared/error-panel"
+import Link from "next/link"
+import type { Metadata } from "next"
 import { StatusBadge } from "@/components/shared/status-badge"
-import { Button } from "@/components/ui/button"
 import { apiRequest } from "@/lib/api"
-import {
-  formatAppointmentDate,
-  formatUsd,
-  getFirstName,
-} from "@/lib/format"
-import { getServerJwtToken, requireSession } from "@/lib/session"
-import type { Appointment, CustomerDashboardStats } from "@/lib/types/api"
+import { redirect } from "next/navigation"
 
 export const metadata: Metadata = {
   title: "Dashboard",
@@ -64,7 +60,7 @@ export default async function CustomerDashboardPage() {
         <Button
           size="lg"
           shape="pill"
-          className="h-12 px-7 self-start sm:self-auto"
+          className="h-12 self-start px-7 sm:self-auto"
           render={<Link href="/services" />}
           nativeButton={false}
         >
@@ -77,10 +73,16 @@ export default async function CustomerDashboardPage() {
       ) : (
         <>
           {/* KPI Stats */}
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
             {[
-              { label: "Total appointments", value: stats?.totalAppointments ?? 0 },
-              { label: "Pending approval", value: stats?.pendingAppointments ?? 0 },
+              {
+                label: "Total appointments",
+                value: stats?.totalAppointments ?? 0,
+              },
+              {
+                label: "Pending approval",
+                value: stats?.pendingAppointments ?? 0,
+              },
               { label: "Confirmed", value: stats?.confirmedAppointments ?? 0 },
               { label: "Cancelled", value: stats?.cancelledAppointments ?? 0 },
             ].map((stat) => (
@@ -144,7 +146,7 @@ export default async function CustomerDashboardPage() {
             {appointments.length === 0 ? (
               <EmptyState
                 title="No appointments yet"
-                description="Browse our six studio pillars and reserve your first half-hour slot online."
+                description="Browse our six categories and reserve your first appointment online."
                 action={
                   <Button
                     size="lg"

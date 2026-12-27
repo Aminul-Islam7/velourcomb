@@ -16,7 +16,7 @@ export default async function AdminUsersPage() {
           Manage users
         </h1>
         <p className="text-sm text-muted-foreground sm:text-base">
-          Review registered customers and block or restore studio access when
+          Review registered customers and block or restore booking access when
           needed.
         </p>
       </div>

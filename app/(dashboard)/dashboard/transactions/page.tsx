@@ -49,7 +49,7 @@ export default async function CustomerTransactionsPage() {
           Payment history
         </h1>
         <p className="text-sm text-muted-foreground sm:text-base">
-          Verified Stripe payments recorded for your studio appointments.
+          Verified Stripe payments recorded for your salon appointments.
         </p>
       </div>
 

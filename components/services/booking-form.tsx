@@ -173,7 +173,7 @@ export function BookingForm({
         </h2>
         <p className="text-sm leading-relaxed text-muted-foreground">
           Bookings are reserved by customer accounts. Use the Admin dashboard to
-          edit this treatment or manage studio appointments.
+          edit this treatment or manage salon appointments.
         </p>
         <div className="flex flex-wrap gap-3 pt-1">
           <Button
@@ -218,7 +218,7 @@ export function BookingForm({
               {formatAppointmentDate(bookedConfirmation.appointmentDate)} at{" "}
               {bookedConfirmation.timeSlot}
             </span>{" "}
-            is pending studio confirmation.
+            is pending salon confirmation.
           </p>
         </div>
         <div className="flex flex-wrap gap-3 pt-2">
@@ -262,7 +262,7 @@ export function BookingForm({
             Reserve a slot
           </h2>
           <p className="mt-1 text-sm text-muted-foreground tabular-nums">
-            {formatDuration(service.duration)} session, studio open 10:00 AM –
+            {formatDuration(service.duration)} session, open 10:00 AM –
             9:00 PM
           </p>
         </div>

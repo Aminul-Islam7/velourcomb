@@ -21,7 +21,7 @@ export default async function DashboardLayout({
       <div className="flex min-h-svh items-center justify-center bg-background p-6">
         <ErrorPanel
           title="Account restricted"
-          description="Your account is currently blocked from accessing the dashboard. Please contact the studio concierge for assistance."
+          description="Your account is currently blocked from accessing the dashboard. Please contact our salon concierge for assistance."
         />
       </div>
     )

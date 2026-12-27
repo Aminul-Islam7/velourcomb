@@ -50,7 +50,7 @@ const geistMono = localFont({
 
 export const metadata: Metadata = {
   title: {
-    default: "Velour & Comb — Salon & Wellness Appointment Studio",
+    default: "Velour & Comb — Salon & Wellness Booking",
     template: "%s | Velour & Comb",
   },
   description:
@@ -59,12 +59,12 @@ export const metadata: Metadata = {
   keywords: [
     "Velour & Comb",
     "salon appointment booking",
-    "hair studio",
+    "hair salon",
     "skincare facials",
     "spa rituals",
   ],
   openGraph: {
-    title: "Velour & Comb — Salon & Wellness Appointment Studio",
+    title: "Velour & Comb — Salon & Wellness Booking",
     description:
       "Tailored hair craft, clinical skincare, and unhurried body rituals — booked online on your schedule.",
     type: "website",
