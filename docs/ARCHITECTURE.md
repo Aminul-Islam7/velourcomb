@@ -4,7 +4,7 @@
 
 - `app/`: Next.js 16 App Router pages, layouts, metadata icons (`icon.svg`, `apple-icon.tsx`), and global styles (`globals.css`).
 - `components/ui/`: `shadcn/ui` (`base-luma` / `@base-ui/react`) primitives customized to Velour & Comb design tokens.
-- `components/brand/`: Brand identity components (`BrandWordmark` in display typography, `BrandMark` scissor emblem, vector social icons).
+- `components/brand/`: Brand identity components (`BrandWordmark` in display typography, `BrandMark` copper ampersand emblem, vector social icons).
 - `components/layout/`: Persistent shell chrome (`SiteHeader`, `SiteFooter`, `ThemeToggle`, `SearchDialog`).
 - `components/theme-provider.tsx`: `next-themes` provider configured with `defaultTheme="light"`, `attribute="class"`, and keyboard shortcut (`d`).
 - `hooks/`: Custom React hooks (to be populated as features require).

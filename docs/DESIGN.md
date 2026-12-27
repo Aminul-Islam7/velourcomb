@@ -45,7 +45,7 @@ All palette ramps define explicit `50`–`950` scales exposed via `@theme inline
 - **Radii:** `12px` (`rounded-xl`, `--radius-xl: 0.75rem`) for cards, modals, sheets, and dashboard panels; `8px` (`rounded-lg`, `--radius-lg: 0.5rem`) for buttons and inputs; `9999px` (`rounded-full`) for badges, filter pills, and primary hero CTAs.
 - **Surfaces & Shadows:** Prefer tonal background separation (`background` vs `card` vs `surface-subtle`) and soft warm ambient shadows (`--shadow-ambient`, `--shadow-ambient-hover`) over default card borders. Never nest elevated/bordered cards inside another card.
 - **Service Thumbnails:** Lock to `aspect-[4/3]` with `object-cover`.
-- **Brand Assets:** Typographic `BrandWordmark` rendered in `Cormorant Garamond` with terracotta italic `&`, paired with the vector scissor mark (`app/icon.svg`, `public/brand/icon-scissor-classic.svg`).
+- **Brand Assets:** Typographic `BrandWordmark` rendered in `Cormorant Garamond` with terracotta italic `&`, paired with the vector copper ampersand emblem (`app/icon.svg`, `app/apple-icon.tsx`, `public/brand/icon-ampersand.svg`).
 
 ## 5. UI Primitives, Containers & States
 
