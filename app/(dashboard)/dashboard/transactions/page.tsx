@@ -71,41 +71,71 @@ export default async function CustomerTransactionsPage() {
           }
         />
       ) : (
-        <div className="overflow-x-auto rounded-xl bg-card shadow-ambient">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Treatment</TableHead>
-                <TableHead>Appointment</TableHead>
-                <TableHead>Amount</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Date</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {transactions.map((tx) => (
-                <TableRow key={tx._id}>
-                  <TableCell className="font-medium text-primary">
-                    {tx.service?.title || "Salon treatment"}
-                  </TableCell>
-                  <TableCell className="text-muted-foreground tabular-nums">
-                    {tx.appointment
-                      ? `${formatAppointmentDate(tx.appointment.appointmentDate)} at ${tx.appointment.timeSlot}`
-                      : "—"}
-                  </TableCell>
-                  <TableCell className="font-semibold text-primary tabular-nums">
+        <div className="overflow-hidden rounded-2xl bg-card shadow-ambient">
+          {/* Mobile Stacked List */}
+          <div className="divide-y divide-border md:hidden">
+            {transactions.map((tx) => (
+              <div key={tx._id} className="space-y-2.5 p-4">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="truncate font-medium text-primary">
+                      {tx.service?.title || "Salon treatment"}
+                    </p>
+                    <p className="text-xs text-muted-foreground tabular-nums">
+                      {tx.appointment
+                        ? `${formatAppointmentDate(tx.appointment.appointmentDate)} at ${tx.appointment.timeSlot}`
+                        : "—"}
+                    </p>
+                  </div>
+                  <span className="shrink-0 font-semibold text-primary tabular-nums">
                     {formatUsd(tx.amount)}
-                  </TableCell>
-                  <TableCell>
-                    <StatusBadge status={tx.status} />
-                  </TableCell>
-                  <TableCell className="text-muted-foreground tabular-nums">
-                    {formatTimestamp(tx.createdAt)}
-                  </TableCell>
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground tabular-nums">
+                  <span>{formatTimestamp(tx.createdAt)}</span>
+                  <StatusBadge status={tx.status} />
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Desktop Table */}
+          <div className="hidden md:block">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Treatment</TableHead>
+                  <TableHead>Appointment</TableHead>
+                  <TableHead>Amount</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead>Date</TableHead>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+              </TableHeader>
+              <TableBody>
+                {transactions.map((tx) => (
+                  <TableRow key={tx._id}>
+                    <TableCell className="font-medium text-primary">
+                      {tx.service?.title || "Salon treatment"}
+                    </TableCell>
+                    <TableCell className="text-muted-foreground tabular-nums">
+                      {tx.appointment
+                        ? `${formatAppointmentDate(tx.appointment.appointmentDate)} at ${tx.appointment.timeSlot}`
+                        : "—"}
+                    </TableCell>
+                    <TableCell className="font-semibold text-primary tabular-nums">
+                      {formatUsd(tx.amount)}
+                    </TableCell>
+                    <TableCell>
+                      <StatusBadge status={tx.status} />
+                    </TableCell>
+                    <TableCell className="text-muted-foreground tabular-nums">
+                      {formatTimestamp(tx.createdAt)}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
         </div>
       )}
     </div>

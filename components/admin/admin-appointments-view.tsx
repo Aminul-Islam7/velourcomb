@@ -156,82 +156,143 @@ export function AdminAppointmentsView() {
           description="No customer bookings match the selected status filter."
         />
       ) : (
-        <div className="overflow-x-auto rounded-xl bg-card shadow-ambient">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Customer</TableHead>
-                <TableHead>Treatment</TableHead>
-                <TableHead>Date &amp; time</TableHead>
-                <TableHead>Price</TableHead>
-                <TableHead>Booking</TableHead>
-                <TableHead>Payment</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {filtered.map((item) => (
-                <TableRow key={item._id}>
-                  <TableCell>
-                    <div className="min-w-0">
-                      <p className="truncate font-medium text-primary">
-                        {item.customer?.name || "Customer"}
-                      </p>
-                      <p className="truncate text-xs text-muted-foreground">
-                        {item.customer?.email || ""}
-                      </p>
-                    </div>
-                  </TableCell>
-                  <TableCell className="font-medium text-primary">
-                    {item.service?.title || "Salon treatment"}
-                  </TableCell>
-                  <TableCell className="text-muted-foreground tabular-nums">
-                    <div>{formatAppointmentDate(item.appointmentDate)}</div>
-                    <div className="text-xs">{item.timeSlot}</div>
-                  </TableCell>
-                  <TableCell className="font-semibold text-primary tabular-nums">
+        <div className="overflow-hidden rounded-2xl bg-card shadow-ambient">
+          {/* Mobile Stacked List */}
+          <div className="divide-y divide-border md:hidden">
+            {filtered.map((item) => (
+              <div key={item._id} className="space-y-3 p-4">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="truncate font-medium text-primary">
+                      {item.service?.title || "Salon treatment"}
+                    </p>
+                    <p className="truncate text-xs text-muted-foreground">
+                      {item.customer?.name || "Customer"}
+                      {item.customer?.email ? ` · ${item.customer.email}` : ""}
+                    </p>
+                  </div>
+                  <span className="shrink-0 font-semibold text-primary tabular-nums">
                     {formatUsd(item.servicePrice)}
-                  </TableCell>
-                  <TableCell>
+                  </span>
+                </div>
+                <p className="text-xs text-muted-foreground tabular-nums">
+                  {formatAppointmentDate(item.appointmentDate)} ·{" "}
+                  {item.timeSlot}
+                </p>
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                  <div className="flex flex-wrap items-center gap-2">
                     <StatusBadge status={item.status} />
-                  </TableCell>
-                  <TableCell>
                     <StatusBadge status={item.paymentStatus} />
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <div className="inline-flex items-center gap-2">
-                      {item.status === "pending" ? (
-                        <Button
-                          type="button"
-                          size="xs"
-                          shape="pill"
-                          disabled={updatingId === item._id}
-                          onClick={() =>
-                            void updateStatus(item._id, "confirmed")
-                          }
-                        >
-                          Confirm
-                        </Button>
-                      ) : null}
-                      {item.status === "pending" ||
-                      item.status === "confirmed" ? (
-                        <Button
-                          type="button"
-                          variant="destructive"
-                          size="xs"
-                          shape="pill"
-                          disabled={updatingId === item._id}
-                          onClick={() => setCancelTarget(item)}
-                        >
-                          Cancel
-                        </Button>
-                      ) : null}
-                    </div>
-                  </TableCell>
+                  </div>
+                  <div className="inline-flex items-center gap-2">
+                    {item.status === "pending" ? (
+                      <Button
+                        type="button"
+                        size="xs"
+                        shape="pill"
+                        disabled={updatingId === item._id}
+                        onClick={() => void updateStatus(item._id, "confirmed")}
+                      >
+                        Confirm
+                      </Button>
+                    ) : null}
+                    {item.status === "pending" ||
+                    item.status === "confirmed" ? (
+                      <Button
+                        type="button"
+                        variant="destructive"
+                        size="xs"
+                        shape="pill"
+                        disabled={updatingId === item._id}
+                        onClick={() => setCancelTarget(item)}
+                      >
+                        Cancel
+                      </Button>
+                    ) : null}
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Desktop Table */}
+          <div className="hidden md:block">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Customer</TableHead>
+                  <TableHead>Treatment</TableHead>
+                  <TableHead>Date &amp; time</TableHead>
+                  <TableHead>Price</TableHead>
+                  <TableHead>Booking</TableHead>
+                  <TableHead>Payment</TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+              </TableHeader>
+              <TableBody>
+                {filtered.map((item) => (
+                  <TableRow key={item._id}>
+                    <TableCell>
+                      <div className="min-w-0">
+                        <p className="truncate font-medium text-primary">
+                          {item.customer?.name || "Customer"}
+                        </p>
+                        <p className="truncate text-xs text-muted-foreground">
+                          {item.customer?.email || ""}
+                        </p>
+                      </div>
+                    </TableCell>
+                    <TableCell className="max-w-[200px] truncate font-medium text-primary">
+                      {item.service?.title || "Salon treatment"}
+                    </TableCell>
+                    <TableCell className="text-muted-foreground tabular-nums">
+                      <div>{formatAppointmentDate(item.appointmentDate)}</div>
+                      <div className="text-xs">{item.timeSlot}</div>
+                    </TableCell>
+                    <TableCell className="font-semibold text-primary tabular-nums">
+                      {formatUsd(item.servicePrice)}
+                    </TableCell>
+                    <TableCell>
+                      <StatusBadge status={item.status} />
+                    </TableCell>
+                    <TableCell>
+                      <StatusBadge status={item.paymentStatus} />
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <div className="inline-flex items-center gap-2">
+                        {item.status === "pending" ? (
+                          <Button
+                            type="button"
+                            size="xs"
+                            shape="pill"
+                            disabled={updatingId === item._id}
+                            onClick={() =>
+                              void updateStatus(item._id, "confirmed")
+                            }
+                          >
+                            Confirm
+                          </Button>
+                        ) : null}
+                        {item.status === "pending" ||
+                        item.status === "confirmed" ? (
+                          <Button
+                            type="button"
+                            variant="destructive"
+                            size="xs"
+                            shape="pill"
+                            disabled={updatingId === item._id}
+                            onClick={() => setCancelTarget(item)}
+                          >
+                            Cancel
+                          </Button>
+                        ) : null}
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
         </div>
       )}
 

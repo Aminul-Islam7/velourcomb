@@ -132,68 +132,120 @@ export function AdminUsersView() {
           description="Customer accounts appear here as soon as guests sign up."
         />
       ) : (
-        <div className="overflow-x-auto rounded-xl bg-card shadow-ambient">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Customer</TableHead>
-                <TableHead>Email</TableHead>
-                <TableHead>Phone</TableHead>
-                <TableHead>Joined</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="text-right">Action</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {customers.map((customer) => (
-                <TableRow key={customer._id}>
-                  <TableCell>
-                    <div className="flex items-center gap-3">
-                      <Avatar size="sm" className="size-8">
-                        {customer.image ? (
-                          <AvatarImage
-                            src={customer.image}
-                            alt={customer.name}
-                          />
-                        ) : null}
-                        <AvatarFallback className="bg-surface-subtle text-xs font-semibold text-primary">
-                          {getInitials(customer.name)}
-                        </AvatarFallback>
-                      </Avatar>
-                      <span className="font-medium text-primary">
+        <div className="overflow-hidden rounded-2xl bg-card shadow-ambient">
+          {/* Mobile Stacked List */}
+          <div className="divide-y divide-border md:hidden">
+            {customers.map((customer) => (
+              <div key={customer._id} className="space-y-3 p-4">
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <Avatar size="sm" className="size-9 shrink-0">
+                      {customer.image ? (
+                        <AvatarImage
+                          src={customer.image}
+                          alt={customer.name}
+                        />
+                      ) : null}
+                      <AvatarFallback className="bg-surface-subtle text-xs font-semibold text-primary">
+                        {getInitials(customer.name)}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div className="min-w-0">
+                      <p className="truncate font-medium text-primary">
                         {customer.name}
-                      </span>
+                      </p>
+                      <p className="truncate text-xs text-muted-foreground">
+                        {customer.email}
+                      </p>
                     </div>
-                  </TableCell>
-                  <TableCell className="text-muted-foreground">
-                    {customer.email}
-                  </TableCell>
-                  <TableCell className="text-muted-foreground tabular-nums">
-                    {customer.phone || "—"}
-                  </TableCell>
-                  <TableCell className="text-muted-foreground tabular-nums">
+                  </div>
+                  <StatusBadge
+                    status={customer.isBlocked ? "blocked" : "active"}
+                  />
+                </div>
+                <div className="flex items-center justify-between gap-2 pt-1 text-xs text-muted-foreground tabular-nums">
+                  <span>
+                    {customer.phone || "No phone"} · Joined{" "}
                     {formatTimestamp(customer.createdAt)}
-                  </TableCell>
-                  <TableCell>
-                    <StatusBadge
-                      status={customer.isBlocked ? "blocked" : "active"}
-                    />
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <Button
-                      type="button"
-                      size="xs"
-                      shape="pill"
-                      variant={customer.isBlocked ? "outline" : "destructive"}
-                      onClick={() => setTarget(customer)}
-                    >
-                      {customer.isBlocked ? "Unblock" : "Block"}
-                    </Button>
-                  </TableCell>
+                  </span>
+                  <Button
+                    type="button"
+                    size="xs"
+                    shape="pill"
+                    variant={customer.isBlocked ? "outline" : "destructive"}
+                    onClick={() => setTarget(customer)}
+                  >
+                    {customer.isBlocked ? "Unblock" : "Block"}
+                  </Button>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Desktop Table */}
+          <div className="hidden md:block">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Customer</TableHead>
+                  <TableHead>Email</TableHead>
+                  <TableHead>Phone</TableHead>
+                  <TableHead>Joined</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead className="text-right">Action</TableHead>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+              </TableHeader>
+              <TableBody>
+                {customers.map((customer) => (
+                  <TableRow key={customer._id}>
+                    <TableCell>
+                      <div className="flex items-center gap-3">
+                        <Avatar size="sm" className="size-8">
+                          {customer.image ? (
+                            <AvatarImage
+                              src={customer.image}
+                              alt={customer.name}
+                            />
+                          ) : null}
+                          <AvatarFallback className="bg-surface-subtle text-xs font-semibold text-primary">
+                            {getInitials(customer.name)}
+                          </AvatarFallback>
+                        </Avatar>
+                        <span className="font-medium text-primary">
+                          {customer.name}
+                        </span>
+                      </div>
+                    </TableCell>
+                    <TableCell className="text-muted-foreground">
+                      {customer.email}
+                    </TableCell>
+                    <TableCell className="text-muted-foreground tabular-nums">
+                      {customer.phone || "—"}
+                    </TableCell>
+                    <TableCell className="text-muted-foreground tabular-nums">
+                      {formatTimestamp(customer.createdAt)}
+                    </TableCell>
+                    <TableCell>
+                      <StatusBadge
+                        status={customer.isBlocked ? "blocked" : "active"}
+                      />
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <Button
+                        type="button"
+                        size="xs"
+                        shape="pill"
+                        variant={customer.isBlocked ? "outline" : "destructive"}
+                        onClick={() => setTarget(customer)}
+                      >
+                        {customer.isBlocked ? "Unblock" : "Block"}
+                      </Button>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
         </div>
       )}
 

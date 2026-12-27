@@ -324,46 +324,34 @@ export function AdminServicesView() {
           }
         />
       ) : (
-        <div className="overflow-x-auto rounded-xl bg-card shadow-ambient">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Treatment</TableHead>
-                <TableHead>Pillar</TableHead>
-                <TableHead>Price</TableHead>
-                <TableHead>Duration</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Featured</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {services.map((service) => (
-                <TableRow key={service._id}>
-                  <TableCell>
-                    <div className="flex items-center gap-3">
-                      <div className="aspect-[4/3] w-16 shrink-0 overflow-hidden rounded-md bg-surface-subtle">
-                        <img
-                          src={service.image}
-                          alt={service.title}
-                          className="h-full w-full object-cover"
-                        />
-                      </div>
-                      <span className="font-medium text-primary">
-                        {service.title}
+        <div className="overflow-hidden rounded-2xl bg-card shadow-ambient">
+          {/* Mobile Stacked List */}
+          <div className="divide-y divide-border md:hidden">
+            {services.map((service) => (
+              <div key={service._id} className="space-y-3 p-4">
+                <div className="flex items-start gap-3">
+                  <div className="aspect-[4/3] w-20 shrink-0 overflow-hidden rounded-lg bg-surface-subtle">
+                    <img
+                      src={service.image}
+                      alt={service.title}
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
+                  <div className="min-w-0 flex-1 space-y-1">
+                    <p className="text-xs font-medium text-brand-accent-text">
+                      {service.category}
+                    </p>
+                    <p className="font-medium text-primary">{service.title}</p>
+                    <div className="flex items-center gap-3 text-xs text-muted-foreground tabular-nums">
+                      <span className="font-semibold text-primary">
+                        {formatUsd(service.price)}
                       </span>
+                      <span>{formatDuration(service.duration)}</span>
                     </div>
-                  </TableCell>
-                  <TableCell className="text-muted-foreground">
-                    {service.category}
-                  </TableCell>
-                  <TableCell className="font-semibold text-primary tabular-nums">
-                    {formatUsd(service.price)}
-                  </TableCell>
-                  <TableCell className="text-muted-foreground tabular-nums">
-                    {formatDuration(service.duration)}
-                  </TableCell>
-                  <TableCell>
+                  </div>
+                </div>
+                <div className="flex items-center justify-between gap-2 pt-1">
+                  <div className="flex items-center gap-3">
                     <button
                       type="button"
                       onClick={() => void handleToggleStatus(service)}
@@ -371,43 +359,133 @@ export function AdminServicesView() {
                     >
                       <StatusBadge status={service.status} />
                     </button>
-                  </TableCell>
-                  <TableCell>
-                    <Switch
-                      checked={service.isFeatured}
-                      onCheckedChange={() => void handleToggleFeatured(service)}
-                      aria-label={`Mark ${service.title} as featured`}
-                    />
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <div className="inline-flex items-center gap-1">
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon-sm"
-                        aria-label={`Edit ${service.title}`}
-                        onClick={() => openEdit(service)}
-                      >
-                        <PencilIcon className="size-4" aria-hidden="true" />
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon-sm"
-                        aria-label={`Delete ${service.title}`}
-                        onClick={() => setDeleteTarget(service)}
-                      >
-                        <Trash2Icon
-                          className="size-4 text-destructive"
-                          aria-hidden="true"
-                        />
-                      </Button>
-                    </div>
-                  </TableCell>
+                    <label className="flex items-center gap-2 text-xs text-muted-foreground">
+                      <Switch
+                        checked={service.isFeatured}
+                        onCheckedChange={() =>
+                          void handleToggleFeatured(service)
+                        }
+                        aria-label={`Mark ${service.title} as featured`}
+                      />
+                      <span>Featured</span>
+                    </label>
+                  </div>
+                  <div className="inline-flex items-center gap-1">
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon-sm"
+                      aria-label={`Edit ${service.title}`}
+                      onClick={() => openEdit(service)}
+                    >
+                      <PencilIcon className="size-4" aria-hidden="true" />
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon-sm"
+                      aria-label={`Delete ${service.title}`}
+                      onClick={() => setDeleteTarget(service)}
+                    >
+                      <Trash2Icon
+                        className="size-4 text-destructive"
+                        aria-hidden="true"
+                      />
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Desktop Table */}
+          <div className="hidden md:block">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Treatment</TableHead>
+                  <TableHead>Category</TableHead>
+                  <TableHead>Price</TableHead>
+                  <TableHead>Duration</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead>Featured</TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+              </TableHeader>
+              <TableBody>
+                {services.map((service) => (
+                  <TableRow key={service._id}>
+                    <TableCell>
+                      <div className="flex items-center gap-3">
+                        <div className="aspect-[4/3] w-16 shrink-0 overflow-hidden rounded-lg bg-surface-subtle">
+                          <img
+                            src={service.image}
+                            alt={service.title}
+                            className="h-full w-full object-cover"
+                          />
+                        </div>
+                        <span className="max-w-[220px] truncate font-medium text-primary lg:max-w-[280px]">
+                          {service.title}
+                        </span>
+                      </div>
+                    </TableCell>
+                    <TableCell className="text-muted-foreground">
+                      {service.category}
+                    </TableCell>
+                    <TableCell className="font-semibold text-primary tabular-nums">
+                      {formatUsd(service.price)}
+                    </TableCell>
+                    <TableCell className="text-muted-foreground tabular-nums">
+                      {formatDuration(service.duration)}
+                    </TableCell>
+                    <TableCell>
+                      <button
+                        type="button"
+                        onClick={() => void handleToggleStatus(service)}
+                        aria-label={`Toggle status for ${service.title}`}
+                      >
+                        <StatusBadge status={service.status} />
+                      </button>
+                    </TableCell>
+                    <TableCell>
+                      <Switch
+                        checked={service.isFeatured}
+                        onCheckedChange={() =>
+                          void handleToggleFeatured(service)
+                        }
+                        aria-label={`Mark ${service.title} as featured`}
+                      />
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <div className="inline-flex items-center gap-1">
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon-sm"
+                          aria-label={`Edit ${service.title}`}
+                          onClick={() => openEdit(service)}
+                        >
+                          <PencilIcon className="size-4" aria-hidden="true" />
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon-sm"
+                          aria-label={`Delete ${service.title}`}
+                          onClick={() => setDeleteTarget(service)}
+                        >
+                          <Trash2Icon
+                            className="size-4 text-destructive"
+                            aria-hidden="true"
+                          />
+                        </Button>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
         </div>
       )}
 
