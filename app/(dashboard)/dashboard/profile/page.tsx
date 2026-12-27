@@ -1,10 +1,11 @@
 import type { Metadata } from "next"
 
+import { PasswordForm } from "@/components/dashboard/password-form"
 import { ProfileForm } from "@/components/dashboard/profile-form"
 import { requireSession } from "@/lib/session"
 
 export const metadata: Metadata = {
-  title: "My Profile",
+  title: "Account",
 }
 
 export default async function ProfilePage() {
@@ -14,10 +15,10 @@ export default async function ProfilePage() {
     <div className="space-y-6">
       <div className="space-y-1">
         <h1 className="font-display text-4xl font-semibold tracking-[-0.02em] text-primary sm:text-5xl">
-          My profile
+          Account
         </h1>
         <p className="text-sm text-muted-foreground sm:text-base">
-          Update your display name, contact number, and profile photo.
+          Manage your profile details, photo, and password.
         </p>
       </div>
       <ProfileForm
@@ -29,6 +30,7 @@ export default async function ProfilePage() {
           role: session.user.role || "customer",
         }}
       />
+      <PasswordForm />
     </div>
   )
 }

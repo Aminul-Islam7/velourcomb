@@ -53,8 +53,8 @@ const CUSTOMER_NAV: NavItem[] = [
     icon: CreditCardIcon,
   },
   {
-    label: "My Profile",
-    mobileLabel: "Profile",
+    label: "Account",
+    mobileLabel: "Account",
     href: "/dashboard/profile",
     icon: UserIcon,
   },
@@ -93,8 +93,8 @@ const ADMIN_NAV: NavItem[] = [
     icon: CreditCardIcon,
   },
   {
-    label: "My Profile",
-    mobileLabel: "Profile",
+    label: "Account",
+    mobileLabel: "Account",
     href: "/dashboard/profile",
     icon: UserIcon,
   },
