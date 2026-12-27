@@ -3,7 +3,7 @@ export const SITE_INFO = {
   tagline:
     "Precision hair craft, clinical skincare, and unhurried body rituals.",
   description:
-    "An editorial salon and wellness studio offering tailored hair artistry, clinical skin rituals, and restorative treatments — reserved online on your schedule.",
+    "A modern hair, skin, and wellness salon offering tailored hair artistry, clinical skincare, and restorative treatments — reserved online on your schedule.",
   address: {
     street: "418 Mercer Street, Suite 2B",
     neighborhood: "SoHo, New York, NY 10013",
@@ -15,8 +15,7 @@ export const SITE_INFO = {
     emailHref: "mailto:concierge@velourcomb.com",
   },
   hours: [
-    { days: "Tue – Fri", hours: "9:30 AM – 8:00 PM" },
-    { days: "Sat – Sun", hours: "10:00 AM – 6:30 PM" },
+    { days: "Tue – Sun", hours: "10:00 AM – 9:00 PM" },
     { days: "Monday", hours: "Closed" },
   ],
   socials: [
@@ -32,7 +31,7 @@ export const SITE_INFO = {
     },
     {
       name: "Facebook",
-      handle: "Velour & Comb Studio",
+      handle: "Velour & Comb Salon",
       href: "https://facebook.com",
     },
   ],
