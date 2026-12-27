@@ -3,10 +3,13 @@
 import * as React from "react"
 import Link from "next/link"
 import {
+  CalendarIcon,
   ChevronDownIcon,
   LayoutDashboardIcon,
   LogOutIcon,
-  UserIcon,
+  ReceiptIcon,
+  ScissorsIcon,
+  UsersIcon,
 } from "lucide-react"
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
@@ -15,7 +18,6 @@ import {
   DropdownMenuContent,
   DropdownMenuGroup,
   DropdownMenuItem,
-  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
@@ -59,16 +61,29 @@ export function UserMenu({ user, onLogout, className }: UserMenuProps) {
         />
       </DropdownMenuTrigger>
 
-      <DropdownMenuContent align="end" className="w-60">
+      <DropdownMenuContent align="end" className="w-64">
         <DropdownMenuGroup>
-          <DropdownMenuLabel className="flex flex-col gap-0.5 px-2.5 py-2">
-            <span className="truncate text-sm font-semibold text-foreground">
-              {user.name}
-            </span>
-            <span className="truncate text-xs font-normal text-muted-foreground">
-              {user.email}
-            </span>
-          </DropdownMenuLabel>
+          <DropdownMenuItem
+            render={<Link href="/dashboard/profile" />}
+            className="flex items-center gap-3 px-2.5 py-2.5"
+          >
+            <Avatar className="size-9 shrink-0">
+              {user.image ? (
+                <AvatarImage src={user.image} alt={user.name} />
+              ) : null}
+              <AvatarFallback className="bg-primary text-xs font-semibold text-primary-foreground">
+                {initials}
+              </AvatarFallback>
+            </Avatar>
+            <div className="flex min-w-0 flex-col gap-0.5">
+              <span className="truncate text-sm font-semibold text-foreground">
+                {user.name}
+              </span>
+              <span className="truncate text-xs font-normal text-muted-foreground">
+                {user.email}
+              </span>
+            </div>
+          </DropdownMenuItem>
         </DropdownMenuGroup>
 
         <DropdownMenuSeparator />
@@ -76,12 +91,49 @@ export function UserMenu({ user, onLogout, className }: UserMenuProps) {
         <DropdownMenuGroup>
           <DropdownMenuItem render={<Link href={dashboardHref} />}>
             <LayoutDashboardIcon aria-hidden="true" />
-            <span>Dashboard</span>
+            <span>{user.role === "admin" ? "Overview" : "Dashboard"}</span>
           </DropdownMenuItem>
-          <DropdownMenuItem render={<Link href="/dashboard/profile" />}>
-            <UserIcon aria-hidden="true" />
-            <span>My Profile</span>
-          </DropdownMenuItem>
+          {user.role === "admin" ? (
+            <>
+              <DropdownMenuItem
+                render={<Link href="/dashboard/admin/services" />}
+              >
+                <ScissorsIcon aria-hidden="true" />
+                <span>Services</span>
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                render={<Link href="/dashboard/admin/appointments" />}
+              >
+                <CalendarIcon aria-hidden="true" />
+                <span>Appointments</span>
+              </DropdownMenuItem>
+              <DropdownMenuItem render={<Link href="/dashboard/admin/users" />}>
+                <UsersIcon aria-hidden="true" />
+                <span>Users</span>
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                render={<Link href="/dashboard/admin/transactions" />}
+              >
+                <ReceiptIcon aria-hidden="true" />
+                <span>Transactions</span>
+              </DropdownMenuItem>
+            </>
+          ) : (
+            <>
+              <DropdownMenuItem
+                render={<Link href="/dashboard/appointments" />}
+              >
+                <CalendarIcon aria-hidden="true" />
+                <span>Appointments</span>
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                render={<Link href="/dashboard/transactions" />}
+              >
+                <ReceiptIcon aria-hidden="true" />
+                <span>Transactions</span>
+              </DropdownMenuItem>
+            </>
+          )}
         </DropdownMenuGroup>
 
         <DropdownMenuSeparator />

@@ -8,7 +8,6 @@ import {
   CreditCardIcon,
   LayoutDashboardIcon,
   LogOutIcon,
-  MenuIcon,
   ScissorsIcon,
   StoreIcon,
   UserIcon,
@@ -16,43 +15,89 @@ import {
 } from "lucide-react"
 
 import { BrandWordmark } from "@/components/brand/brand-wordmark"
+import { MobileNavSheet } from "@/components/layout/mobile-nav-sheet"
+import { SearchDialog } from "@/components/layout/search-dialog"
 import { ThemeToggle } from "@/components/layout/theme-toggle"
 import { UserMenu } from "@/components/layout/user-menu"
-import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from "@/components/ui/sheet"
 import { authClient } from "@/lib/auth-client"
 import type { HeaderUser } from "@/lib/types/auth"
 import { cn } from "@/lib/utils"
 
 interface NavItem {
   label: string
+  mobileLabel: string
   href: string
   icon: React.ComponentType<{ className?: string }>
   exact?: boolean
 }
 
 const CUSTOMER_NAV: NavItem[] = [
-  { label: "Overview", href: "/dashboard", icon: LayoutDashboardIcon, exact: true },
-  { label: "My Appointments", href: "/dashboard/appointments", icon: CalendarIcon },
-  { label: "Payments", href: "/dashboard/transactions", icon: CreditCardIcon },
-  { label: "My Profile", href: "/dashboard/profile", icon: UserIcon },
+  {
+    label: "Overview",
+    mobileLabel: "Overview",
+    href: "/dashboard",
+    icon: LayoutDashboardIcon,
+    exact: true,
+  },
+  {
+    label: "My Appointments",
+    mobileLabel: "Bookings",
+    href: "/dashboard/appointments",
+    icon: CalendarIcon,
+  },
+  {
+    label: "Payments",
+    mobileLabel: "Payments",
+    href: "/dashboard/transactions",
+    icon: CreditCardIcon,
+  },
+  {
+    label: "My Profile",
+    mobileLabel: "Profile",
+    href: "/dashboard/profile",
+    icon: UserIcon,
+  },
 ]
 
 const ADMIN_NAV: NavItem[] = [
-  { label: "Overview", href: "/dashboard/admin", icon: LayoutDashboardIcon, exact: true },
-  { label: "Services", href: "/dashboard/admin/services", icon: ScissorsIcon },
-  { label: "Appointments", href: "/dashboard/admin/appointments", icon: CalendarIcon },
-  { label: "Users", href: "/dashboard/admin/users", icon: UsersIcon },
-  { label: "Transactions", href: "/dashboard/admin/transactions", icon: CreditCardIcon },
-  { label: "My Profile", href: "/dashboard/profile", icon: UserIcon },
+  {
+    label: "Overview",
+    mobileLabel: "Overview",
+    href: "/dashboard/admin",
+    icon: LayoutDashboardIcon,
+    exact: true,
+  },
+  {
+    label: "Services",
+    mobileLabel: "Services",
+    href: "/dashboard/admin/services",
+    icon: ScissorsIcon,
+  },
+  {
+    label: "Appointments",
+    mobileLabel: "Bookings",
+    href: "/dashboard/admin/appointments",
+    icon: CalendarIcon,
+  },
+  {
+    label: "Users",
+    mobileLabel: "Users",
+    href: "/dashboard/admin/users",
+    icon: UsersIcon,
+  },
+  {
+    label: "Transactions",
+    mobileLabel: "Payments",
+    href: "/dashboard/admin/transactions",
+    icon: CreditCardIcon,
+  },
+  {
+    label: "My Profile",
+    mobileLabel: "Profile",
+    href: "/dashboard/profile",
+    icon: UserIcon,
+  },
 ]
 
 export function DashboardShell({
@@ -64,7 +109,6 @@ export function DashboardShell({
 }) {
   const pathname = usePathname()
   const router = useRouter()
-  const [mobileOpen, setMobileOpen] = React.useState(false)
 
   const navItems = user.role === "admin" ? ADMIN_NAV : CUSTOMER_NAV
 
@@ -126,7 +170,7 @@ export function DashboardShell({
             <BrandWordmark size="sm" />
           </Link>
           <p className="mt-1.5 text-xs text-muted-foreground">
-            {user.role === "admin" ? "Studio Admin" : "Customer Portal"}
+            {user.role === "admin" ? "Salon Admin" : "Customer Portal"}
           </p>
         </div>
 
@@ -154,73 +198,73 @@ export function DashboardShell({
 
       {/* Main Content Area */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-border-subtle bg-background/90 px-4 backdrop-blur-md sm:px-6 lg:px-8">
-          <div className="flex items-center gap-3">
-            <div className="lg:hidden">
-              <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
-                <SheetTrigger
-                  render={
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      aria-label="Open dashboard menu"
-                    />
-                  }
-                >
-                  <MenuIcon className="size-5" aria-hidden="true" />
-                </SheetTrigger>
-                <SheetContent side="left" className="flex flex-col bg-sidebar p-5">
-                  <SheetHeader className="mb-6 p-0 text-left">
-                    <SheetTitle>
-                      <BrandWordmark size="sm" />
-                    </SheetTitle>
-                    <SheetDescription>
-                      {user.role === "admin"
-                        ? "Studio administration"
-                        : "Your appointments and profile"}
-                    </SheetDescription>
-                  </SheetHeader>
-                  {renderNavLinks(() => setMobileOpen(false))}
-                  <div className="mt-auto space-y-2 pt-6">
-                    <Separator className="bg-sidebar-border" />
-                    <Link
-                      href="/services"
-                      onClick={() => setMobileOpen(false)}
-                      className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-card/60 hover:text-primary"
-                    >
-                      <StoreIcon className="size-4" aria-hidden="true" />
-                      <span>Browse storefront</span>
-                    </Link>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setMobileOpen(false)
-                        void handleLogout()
-                      }}
-                      className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-destructive hover:bg-destructive/10"
-                    >
-                      <LogOutIcon className="size-4" aria-hidden="true" />
-                      <span>Log out</span>
-                    </button>
-                  </div>
-                </SheetContent>
-              </Sheet>
-            </div>
-            <Link href="/" className="lg:hidden">
-              <BrandWordmark size="sm" />
-            </Link>
-          </div>
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-2 border-b border-border-subtle bg-background/90 px-4 backdrop-blur-md sm:px-6 lg:justify-end lg:px-8">
+          <Link
+            href="/"
+            aria-label="Velour & Comb — Home"
+            className="rounded-lg py-1 transition-opacity hover:opacity-85 lg:hidden"
+          >
+            <BrandWordmark size="md" />
+          </Link>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1 sm:gap-2">
+            <SearchDialog />
             <ThemeToggle />
-            <UserMenu user={user} onLogout={() => void handleLogout()} />
+            <UserMenu
+              user={user}
+              onLogout={() => void handleLogout()}
+              className="hidden lg:inline-flex"
+            />
+            <MobileNavSheet
+              user={user}
+              onLogout={() => void handleLogout()}
+              triggerClassName="lg:hidden"
+            />
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-8 pb-24 sm:px-6 lg:px-8 lg:py-10">
           {children}
         </main>
+
+        {/* Mobile Bottom Navigation */}
+        <nav
+          aria-label="Dashboard quick navigation"
+          className="fixed inset-x-0 bottom-0 z-30 border-t border-border-subtle bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden"
+        >
+          <div className="mx-auto flex h-16 max-w-lg items-center justify-around px-1">
+            {(user.role === "admin" ? navItems.slice(0, 5) : navItems).map(
+              (item) => {
+                const Icon = item.icon
+                const active = isActive(item)
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    aria-current={active ? "page" : undefined}
+                    className={cn(
+                      "flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl py-1.5 text-[11px] font-medium transition-colors",
+                      active
+                        ? "text-primary"
+                        : "text-muted-foreground hover:text-foreground"
+                    )}
+                  >
+                    <Icon
+                      className={cn(
+                        "size-[18px] shrink-0",
+                        active
+                          ? "text-brand-accent"
+                          : "text-muted-foreground"
+                      )}
+                      aria-hidden="true"
+                    />
+                    <span className="truncate">{item.mobileLabel}</span>
+                  </Link>
+                )
+              }
+            )}
+          </div>
+        </nav>
       </div>
     </div>
   )
