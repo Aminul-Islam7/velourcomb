@@ -53,12 +53,17 @@ export function ThemeToggle({ className }: { className?: string }) {
           aria-hidden="true"
         />
       </TooltipTrigger>
-      <TooltipContent>
-        {mounted
-          ? isDark
-            ? "Light mode (D)"
-            : "Dark mode (D)"
-          : "Toggle theme (D)"}
+      <TooltipContent className="flex items-center gap-2">
+        <span>
+          {mounted
+            ? isDark
+              ? "Light mode"
+              : "Dark mode"
+            : "Toggle theme"}
+        </span>
+        <kbd className="rounded bg-background/15 px-1.5 py-0.5 font-sans text-[10px] font-medium opacity-90">
+          D
+        </kbd>
       </TooltipContent>
     </Tooltip>
   )

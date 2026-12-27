@@ -11,11 +11,11 @@ const buttonVariants = cva(
         accent:
           "bg-terracotta-600 text-velour-50 hover:bg-terracotta-700 dark:bg-terracotta-400 dark:text-velour-950 dark:hover:bg-terracotta-300",
         outline:
-          "border-border bg-transparent text-foreground hover:bg-surface-subtle aria-expanded:bg-surface-subtle",
+          "border-border bg-transparent text-foreground hover:bg-foreground/8 aria-expanded:bg-foreground/8 dark:hover:bg-foreground/10 dark:aria-expanded:bg-foreground/10",
         secondary:
           "bg-secondary text-secondary-foreground hover:bg-velour-200/70 aria-expanded:bg-secondary dark:hover:bg-velour-800/80",
         ghost:
-          "text-foreground hover:bg-surface-subtle aria-expanded:bg-surface-subtle",
+          "text-foreground hover:bg-foreground/8 aria-expanded:bg-foreground/8 dark:hover:bg-foreground/10 dark:aria-expanded:bg-foreground/10",
         destructive:
           "bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40",
         link: "text-brand-accent-text underline-offset-4 hover:underline",
@@ -32,7 +32,7 @@ const buttonVariants = cva(
         "icon-lg": "size-10",
       },
       shape: {
-        default: "rounded-lg",
+        default: "rounded-full",
         pill: "rounded-full",
       },
     },

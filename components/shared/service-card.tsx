@@ -22,7 +22,7 @@ export function ServiceCard({
     <Link
       href={href}
       className={cn(
-        "group flex h-full flex-col overflow-hidden rounded-xl bg-card shadow-ambient transition-shadow duration-200 hover:shadow-ambient-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+        "group flex h-full flex-col overflow-hidden rounded-xl bg-card shadow-ambient transition-shadow duration-200 hover:shadow-ambient-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none",
         featured && "md:grid md:grid-cols-[1.25fr_1fr]",
         className
       )}
@@ -62,8 +62,8 @@ export function ServiceCard({
           {service.summary ? (
             <p
               className={cn(
-                "text-sm leading-relaxed text-muted-foreground",
-                featured ? "line-clamp-3 text-base" : "line-clamp-2"
+                "line-clamp-3 text-sm leading-relaxed text-muted-foreground",
+                featured && "text-base"
               )}
             >
               {service.summary}
