@@ -1,9 +1,22 @@
 "use client"
 
 import * as React from "react"
-import { ImagePlusIcon, Loader2Icon, XIcon } from "lucide-react"
+import {
+  CameraIcon,
+  ImagePlusIcon,
+  Loader2Icon,
+  Trash2Icon,
+  XIcon,
+} from "lucide-react"
 
 import { Button } from "@/components/ui/button"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
 import { cn } from "@/lib/utils"
 
 interface ImageUploadFieldProps {
@@ -92,8 +105,12 @@ export function ImageUploadField({
       />
 
       {shape === "avatar" ? (
-        <div className="flex items-center gap-5">
-          <div className="relative size-24 shrink-0 overflow-hidden rounded-full bg-surface-subtle">
+        <DropdownMenu>
+          <DropdownMenuTrigger
+            disabled={disabled || uploading}
+            aria-label={value ? "Edit profile photo" : "Upload profile photo"}
+            className="group relative size-24 shrink-0 overflow-hidden rounded-full bg-surface-subtle transition-opacity outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-60"
+          >
             {value ? (
               <img
                 src={value}
@@ -102,9 +119,10 @@ export function ImageUploadField({
               />
             ) : (
               <div className="flex h-full w-full items-center justify-center text-muted-foreground">
-                <ImagePlusIcon className="size-7" aria-hidden="true" />
+                <CameraIcon className="size-7" aria-hidden="true" />
               </div>
             )}
+
             {uploading ? (
               <div className="absolute inset-0 flex items-center justify-center bg-background/70">
                 <Loader2Icon
@@ -112,31 +130,31 @@ export function ImageUploadField({
                   aria-hidden="true"
                 />
               </div>
-            ) : null}
-          </div>
+            ) : (
+              <div className="absolute inset-0 flex items-center justify-center bg-black/45 text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+                <CameraIcon className="size-6" aria-hidden="true" />
+              </div>
+            )}
+          </DropdownMenuTrigger>
 
-          <div className="flex flex-wrap items-center gap-2.5">
-            <Button
-              type="button"
-              variant="outline"
-              disabled={disabled || uploading}
-              onClick={() => inputRef.current?.click()}
-            >
-              {uploading ? "Uploading..." : value ? "Change photo" : label}
-            </Button>
-            {value ? (
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                disabled={disabled || uploading}
-                onClick={() => onChange("")}
-              >
-                Remove
-              </Button>
-            ) : null}
-          </div>
-        </div>
+          <DropdownMenuContent align="start" className="w-44">
+            <DropdownMenuGroup>
+              <DropdownMenuItem onClick={() => inputRef.current?.click()}>
+                <CameraIcon aria-hidden="true" />
+                <span>{value ? "Change photo" : label}</span>
+              </DropdownMenuItem>
+              {value ? (
+                <DropdownMenuItem
+                  variant="destructive"
+                  onClick={() => onChange("")}
+                >
+                  <Trash2Icon aria-hidden="true" />
+                  <span>Remove photo</span>
+                </DropdownMenuItem>
+              ) : null}
+            </DropdownMenuGroup>
+          </DropdownMenuContent>
+        </DropdownMenu>
       ) : (
         <div className="space-y-3">
           {value ? (
