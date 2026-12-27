@@ -59,14 +59,14 @@ export function ServiceCard({
           >
             {service.title}
           </h3>
-          {service.summary ? (
+          {service.summary?.trim() || service.description ? (
             <p
               className={cn(
                 "line-clamp-3 text-sm leading-relaxed text-muted-foreground",
                 featured && "text-base"
               )}
             >
-              {service.summary}
+              {service.summary?.trim() || service.description}
             </p>
           ) : null}
         </div>
