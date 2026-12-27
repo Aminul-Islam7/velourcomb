@@ -39,20 +39,13 @@ export default async function ServicesPage({
   }
 
   return (
-    <section className="container py-12 md:py-16 lg:py-20">
-      <div className="mb-10 max-w-3xl space-y-4 md:mb-14">
-        <h1 className="font-display text-[clamp(3.25rem,8vw,6.75rem)] leading-[0.92] font-semibold tracking-[-0.03em] text-primary">
-          Treatments
-        </h1>
-        <p className="max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-          Filter across six curated pillars, search by service name, or sort by
-          price to plan your next studio visit.
-        </p>
+    <section className="min-h-[calc(100svh-4rem)] bg-background py-8 md:py-10 lg:py-12">
+      <div className="container">
+        <h1 className="sr-only">Browse treatments</h1>
+        <React.Suspense fallback={<ServiceGridSkeleton count={6} />}>
+          <ServicesCatalog initialServices={services} initialError={error} />
+        </React.Suspense>
       </div>
-
-      <React.Suspense fallback={<ServiceGridSkeleton count={6} />}>
-        <ServicesCatalog initialServices={services} initialError={error} />
-      </React.Suspense>
     </section>
   )
 }

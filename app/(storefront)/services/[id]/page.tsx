@@ -1,21 +1,20 @@
-import Link from "next/link"
-import type { Metadata } from "next"
-import { CheckIcon, ClockIcon } from "lucide-react"
-
-import { BookingForm } from "@/components/services/booking-form"
-import { ErrorPanel } from "@/components/shared/error-panel"
+import { ApiError, apiRequest } from "@/lib/api"
 import {
   Breadcrumb,
   BreadcrumbItem,
   BreadcrumbLink,
   BreadcrumbList,
-  BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb"
-import { Button } from "@/components/ui/button"
-import { ApiError, apiRequest } from "@/lib/api"
+import { CheckIcon, ClockIcon, HomeIcon } from "lucide-react"
 import { formatDuration, formatUsd } from "@/lib/format"
 import { getServerJwtToken, getServerSession } from "@/lib/session"
+
+import { BookingForm } from "@/components/services/booking-form"
+import { Button } from "@/components/ui/button"
+import { ErrorPanel } from "@/components/shared/error-panel"
+import Link from "next/link"
+import type { Metadata } from "next"
 import type { Service } from "@/lib/types/api"
 
 export const metadata: Metadata = {
@@ -83,7 +82,13 @@ export default async function ServiceDetailsPage({
       <Breadcrumb className="mb-8">
         <BreadcrumbList>
           <BreadcrumbItem>
-            <BreadcrumbLink render={<Link href="/" />}>Home</BreadcrumbLink>
+            <BreadcrumbLink
+              render={<Link href="/" aria-label="Home" />}
+              className="inline-flex items-center"
+            >
+              <HomeIcon className="size-4" aria-hidden="true" />
+              <span className="sr-only">Home</span>
+            </BreadcrumbLink>
           </BreadcrumbItem>
           <BreadcrumbSeparator />
           <BreadcrumbItem>
@@ -93,7 +98,15 @@ export default async function ServiceDetailsPage({
           </BreadcrumbItem>
           <BreadcrumbSeparator />
           <BreadcrumbItem>
-            <BreadcrumbPage>{service.title}</BreadcrumbPage>
+            <BreadcrumbLink
+              render={
+                <Link
+                  href={`/services?category=${encodeURIComponent(service.category)}`}
+                />
+              }
+            >
+              {service.category}
+            </BreadcrumbLink>
           </BreadcrumbItem>
         </BreadcrumbList>
       </Breadcrumb>
@@ -111,10 +124,7 @@ export default async function ServiceDetailsPage({
 
           <div className="space-y-8">
             <div className="space-y-4">
-              <p className="text-sm font-medium text-brand-accent-text">
-                {service.category}
-              </p>
-              <h1 className="font-display text-[clamp(2.75rem,6vw,5rem)] leading-[0.96] font-semibold tracking-[-0.025em] text-primary">
+              <h1 className="font-display text-3xl leading-[1.08] font-semibold tracking-[-0.02em] text-primary sm:text-4xl lg:text-5xl">
                 {service.title}
               </h1>
               {service.summary ? (
@@ -258,6 +268,7 @@ export default async function ServiceDetailsPage({
               </p>
               <div className="flex flex-col gap-3">
                 <Button
+                  variant="outline"
                   size="lg"
                   shape="pill"
                   className="h-13 w-full text-base"
@@ -271,7 +282,6 @@ export default async function ServiceDetailsPage({
                   Log in to book
                 </Button>
                 <Button
-                  variant="outline"
                   size="lg"
                   shape="pill"
                   className="h-12 w-full"
