@@ -36,7 +36,8 @@ export function ProfileForm({
     control,
     setValue,
     handleSubmit,
-    formState: { errors, isSubmitting },
+    reset,
+    formState: { errors, isSubmitting, isDirty },
   } = useForm<ProfileInput>({
     resolver: zodResolver(profileSchema),
     mode: "onBlur",
@@ -71,6 +72,7 @@ export function ProfileForm({
       })
 
       await authClient.getSession({ query: { disableCookieCache: true } })
+      reset(values)
       setSavedMessage("Profile updated.")
       router.refresh()
     } catch (err) {
@@ -86,41 +88,58 @@ export function ProfileForm({
   return (
     <form
       onSubmit={handleSubmit(onSubmit)}
-      className="max-w-2xl space-y-7 rounded-2xl bg-card p-6 shadow-ambient sm:p-8"
+      className="max-w-3xl rounded-2xl bg-card p-6 shadow-ambient sm:p-8 lg:p-10"
       noValidate
     >
-      <div className="space-y-2">
-        <Label>Profile photo</Label>
-        <ImageUploadField
-          value={imageValue}
-          onChange={(url) => setValue("image", url, { shouldDirty: true })}
-          onUploadingChange={setUploading}
-          shape="avatar"
-          label="Upload photo"
-          disabled={isSubmitting}
-        />
+      {/* Identity Header */}
+      <div className="flex flex-col gap-5 border-b border-border pb-7 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
+          <ImageUploadField
+            value={imageValue}
+            onChange={(url) => setValue("image", url, { shouldDirty: true })}
+            onUploadingChange={setUploading}
+            shape="avatar"
+            label="Upload photo"
+            disabled={isSubmitting}
+          />
+          <div className="min-w-0 space-y-1">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <h2 className="truncate font-display text-2xl font-semibold text-primary sm:text-3xl">
+                {user.name}
+              </h2>
+              <Badge variant="secondary" className="capitalize">
+                {user.role}
+              </Badge>
+            </div>
+            <p className="truncate text-sm text-muted-foreground">
+              {user.email}
+            </p>
+          </div>
+        </div>
       </div>
 
+      {/* Inline Status */}
       {formError ? (
         <div
           role="alert"
-          className="rounded-xl bg-status-cancelled-bg px-4 py-3 text-sm font-medium text-status-cancelled-fg"
+          className="mt-6 rounded-xl bg-status-cancelled-bg px-4 py-3 text-sm font-medium text-status-cancelled-fg"
         >
           {formError}
         </div>
       ) : null}
 
-      {savedMessage ? (
+      {savedMessage && !isDirty ? (
         <div
           role="status"
-          className="flex items-center gap-2 rounded-xl bg-status-confirmed-bg px-4 py-3 text-sm font-medium text-status-confirmed-fg"
+          className="mt-6 flex items-center gap-2 rounded-xl bg-status-confirmed-bg px-4 py-3 text-sm font-medium text-status-confirmed-fg"
         >
           <CheckCircle2Icon className="size-4 shrink-0" aria-hidden="true" />
           <span>{savedMessage}</span>
         </div>
       ) : null}
 
-      <div className="grid gap-5 sm:grid-cols-2">
+      {/* Personal Details */}
+      <div className="grid gap-6 py-7 sm:grid-cols-2">
         <div className="space-y-2 sm:col-span-2">
           <Label htmlFor="profile-name">Full name</Label>
           <Input
@@ -147,6 +166,9 @@ export function ProfileForm({
             disabled
             className="h-12 bg-surface-subtle text-base"
           />
+          <p className="text-xs text-muted-foreground">
+            Your email cannot be changed.
+          </p>
         </div>
 
         <div className="space-y-2">
@@ -164,33 +186,56 @@ export function ProfileForm({
             <p className="text-xs font-medium text-destructive" role="alert">
               {errors.phone.message}
             </p>
-          ) : null}
+          ) : (
+            <p className="text-xs text-muted-foreground">
+              Used for booking updates and confirmations.
+            </p>
+          )}
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-4 border-t border-border pt-6">
-        <div className="flex items-center gap-2 text-sm text-muted-foreground">
-          <span>Account role</span>
-          <Badge variant="secondary" className="capitalize">
-            {user.role}
-          </Badge>
+      {/* Action Footer */}
+      <div className="flex flex-col-reverse gap-3 border-t border-border pt-6 sm:flex-row sm:items-center sm:justify-between">
+        <p className="text-xs text-muted-foreground">
+          {isDirty ? "You have unsaved changes." : "All changes saved."}
+        </p>
+        <div className="flex items-center gap-3">
+          {isDirty ? (
+            <Button
+              type="button"
+              variant="ghost"
+              size="lg"
+              shape="pill"
+              disabled={isSubmitting || uploading}
+              onClick={() => {
+                reset()
+                setFormError(null)
+              }}
+              className="h-11 px-5"
+            >
+              Discard
+            </Button>
+          ) : null}
+          <Button
+            type="submit"
+            size="lg"
+            shape="pill"
+            disabled={isSubmitting || uploading || !isDirty}
+            className="h-11 flex-1 px-8 sm:flex-none"
+          >
+            {isSubmitting ? (
+              <>
+                <Loader2Icon
+                  className="size-4 animate-spin"
+                  aria-hidden="true"
+                />
+                <span>Saving...</span>
+              </>
+            ) : (
+              "Save changes"
+            )}
+          </Button>
         </div>
-        <Button
-          type="submit"
-          size="lg"
-          shape="pill"
-          disabled={isSubmitting || uploading}
-          className="h-12 px-8"
-        >
-          {isSubmitting ? (
-            <>
-              <Loader2Icon className="size-4 animate-spin" aria-hidden="true" />
-              <span>Saving...</span>
-            </>
-          ) : (
-            "Save changes"
-          )}
-        </Button>
       </div>
     </form>
   )
