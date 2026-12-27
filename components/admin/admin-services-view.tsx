@@ -3,7 +3,7 @@
 import * as React from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Loader2Icon, PencilIcon, PlusIcon, Trash2Icon } from "lucide-react"
-import { useForm, useWatch } from "react-hook-form"
+import { useFieldArray, useForm, useWatch } from "react-hook-form"
 import { toast } from "sonner"
 
 import { ConfirmDialog } from "@/components/shared/confirm-dialog"
@@ -70,7 +70,12 @@ export function AdminServicesView() {
     defaultValues: {
       title: "",
       category: SERVICE_CATEGORIES[0].slug,
+      summary: "",
       description: "",
+      highlightsText: "",
+      steps: [],
+      prepNotes: "",
+      tagsText: "",
       price: 0,
       duration: 60,
       image: "",
@@ -79,10 +84,17 @@ export function AdminServicesView() {
     },
   })
 
+  const {
+    fields: stepFields,
+    append: appendStep,
+    remove: removeStep,
+  } = useFieldArray({ control, name: "steps" })
+
   const imageValue = useWatch({ control, name: "image" }) || ""
   const categoryValue = useWatch({ control, name: "category" })
   const statusValue = useWatch({ control, name: "status" })
   const featuredValue = useWatch({ control, name: "isFeatured" })
+  const tagsTextValue = useWatch({ control, name: "tagsText" }) || ""
 
   const loadServices = React.useCallback(async () => {
     setLoading(true)
@@ -139,7 +151,12 @@ export function AdminServicesView() {
     reset({
       title: "",
       category: SERVICE_CATEGORIES[0].slug,
+      summary: "",
       description: "",
+      highlightsText: "",
+      steps: [],
+      prepNotes: "",
+      tagsText: "",
       price: 0,
       duration: 60,
       image: "",
@@ -155,7 +172,12 @@ export function AdminServicesView() {
     reset({
       title: service.title,
       category: service.category,
+      summary: service.summary || "",
       description: service.description,
+      highlightsText: (service.highlights ?? []).join("\n"),
+      steps: service.steps ?? [],
+      prepNotes: service.prepNotes || "",
+      tagsText: (service.tags ?? []).join(", "),
       price: service.price,
       duration: service.duration,
       image: service.image,
@@ -174,13 +196,35 @@ export function AdminServicesView() {
         return
       }
 
+      const payload = {
+        title: values.title,
+        category: values.category,
+        summary: values.summary || "",
+        description: values.description,
+        highlights: (values.highlightsText || "")
+          .split("\n")
+          .map((line) => line.trim())
+          .filter(Boolean),
+        steps: values.steps,
+        prepNotes: values.prepNotes || "",
+        tags: (values.tagsText || "")
+          .split(",")
+          .map((tag) => tag.trim())
+          .filter(Boolean),
+        price: values.price,
+        duration: values.duration,
+        image: values.image,
+        status: values.status,
+        isFeatured: values.isFeatured,
+      }
+
       if (editing) {
         const updated = await apiRequest<Service>(
           `/api/services/${editing._id}`,
           {
             method: "PATCH",
             token,
-            body: values,
+            body: payload,
           }
         )
         setServices((prev) =>
@@ -191,7 +235,7 @@ export function AdminServicesView() {
         const created = await apiRequest<Service>("/api/services", {
           method: "POST",
           token,
-          body: values,
+          body: payload,
         })
         setServices((prev) => [created, ...prev])
         toast.success("Service added")
@@ -493,21 +537,21 @@ export function AdminServicesView() {
       <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
         <SheetContent
           side="right"
-          className="flex w-full flex-col overflow-y-auto sm:max-w-xl"
+          className="flex w-full flex-col gap-0 p-0 sm:max-w-xl"
         >
-          <SheetHeader className="pb-4">
+          <SheetHeader className="border-b border-border px-6 py-5 text-left">
             <SheetTitle className="font-display text-3xl font-semibold text-primary">
               {editing ? "Edit service" : "Add new service"}
             </SheetTitle>
             <SheetDescription>
-              Upload a real photo of the treatment and set transparent USD
-              pricing.
+              Configure treatment details, pricing, steps, and visibility.
             </SheetDescription>
           </SheetHeader>
 
           <form
+            id="service-form"
             onSubmit={handleSubmit(onSubmit)}
-            className="flex flex-1 flex-col gap-5 px-4 pb-8"
+            className="flex flex-1 flex-col gap-7 overflow-y-auto px-6 py-6"
             noValidate
           >
             {formError ? (
@@ -519,179 +563,363 @@ export function AdminServicesView() {
               </div>
             ) : null}
 
-            <div className="space-y-2">
-              <Label>Service photo</Label>
-              <ImageUploadField
-                value={imageValue}
-                onChange={(url) =>
-                  setValue("image", url, {
-                    shouldValidate: true,
-                    shouldDirty: true,
-                  })
-                }
-                onUploadingChange={setUploading}
-                label="Upload service image"
-                error={errors.image?.message}
-                disabled={isSubmitting}
-              />
-            </div>
+            {/* Media & Basics */}
+            <div className="space-y-4">
+              <p className="text-xs font-medium tracking-wider text-muted-foreground uppercase">
+                Basics
+              </p>
 
-            <div className="space-y-2">
-              <Label htmlFor="svc-name">Service name</Label>
-              <Input
-                id="svc-name"
-                className="h-11"
-                placeholder="e.g. Signature Balayage"
-                aria-invalid={Boolean(errors.title)}
-                {...register("title")}
-              />
-              {errors.title ? (
-                <p className="text-xs font-medium text-destructive" role="alert">
-                  {errors.title.message}
-                </p>
-              ) : null}
-            </div>
-
-            <div className="space-y-2">
-              <Label>Service pillar</Label>
-              <Select
-                value={categoryValue}
-                onValueChange={(value) => {
-                  if (typeof value === "string") {
-                    setValue("category", value, { shouldValidate: true })
+              <div className="space-y-2">
+                <Label>Service photo</Label>
+                <ImageUploadField
+                  value={imageValue}
+                  onChange={(url) =>
+                    setValue("image", url, {
+                      shouldValidate: true,
+                      shouldDirty: true,
+                    })
                   }
-                }}
-              >
-                <SelectTrigger className="h-11 w-full">
-                  <SelectValue placeholder="Select a pillar" />
-                </SelectTrigger>
-                <SelectContent>
-                  {SERVICE_CATEGORIES.map((category) => (
-                    <SelectItem key={category.slug} value={category.slug}>
-                      {category.name}
-                    </SelectItem>
+                  onUploadingChange={setUploading}
+                  label="Upload service image"
+                  error={errors.image?.message}
+                  disabled={isSubmitting}
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="svc-name">Service name</Label>
+                <Input
+                  id="svc-name"
+                  className="h-11"
+                  placeholder="e.g. Signature Balayage"
+                  aria-invalid={Boolean(errors.title)}
+                  {...register("title")}
+                />
+                {errors.title ? (
+                  <p
+                    className="text-xs font-medium text-destructive"
+                    role="alert"
+                  >
+                    {errors.title.message}
+                  </p>
+                ) : null}
+              </div>
+
+              <div className="space-y-2">
+                <Label>Category</Label>
+                <Select
+                  value={categoryValue}
+                  onValueChange={(value) => {
+                    if (typeof value === "string") {
+                      setValue("category", value, { shouldValidate: true })
+                    }
+                  }}
+                >
+                  <SelectTrigger className="h-11 w-full">
+                    <SelectValue placeholder="Select a category" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {SERVICE_CATEGORIES.map((category) => (
+                      <SelectItem key={category.slug} value={category.slug}>
+                        {category.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                {errors.category ? (
+                  <p
+                    className="text-xs font-medium text-destructive"
+                    role="alert"
+                  >
+                    {errors.category.message}
+                  </p>
+                ) : null}
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="svc-price">Price (USD)</Label>
+                  <Input
+                    id="svc-price"
+                    type="number"
+                    min={1}
+                    step="0.01"
+                    className="h-11 tabular-nums"
+                    aria-invalid={Boolean(errors.price)}
+                    {...register("price", { valueAsNumber: true })}
+                  />
+                  {errors.price ? (
+                    <p
+                      className="text-xs font-medium text-destructive"
+                      role="alert"
+                    >
+                      {errors.price.message}
+                    </p>
+                  ) : null}
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="svc-duration">Duration (min)</Label>
+                  <Input
+                    id="svc-duration"
+                    type="number"
+                    min={5}
+                    step={5}
+                    className="h-11 tabular-nums"
+                    aria-invalid={Boolean(errors.duration)}
+                    {...register("duration", { valueAsNumber: true })}
+                  />
+                  {errors.duration ? (
+                    <p
+                      className="text-xs font-medium text-destructive"
+                      role="alert"
+                    >
+                      {errors.duration.message}
+                    </p>
+                  ) : null}
+                </div>
+              </div>
+            </div>
+
+            {/* Descriptions & Highlights */}
+            <div className="space-y-4 border-t border-border pt-6">
+              <p className="text-xs font-medium tracking-wider text-muted-foreground uppercase">
+                Details &amp; Highlights
+              </p>
+
+              <div className="space-y-2">
+                <Label htmlFor="svc-summary">Short summary (optional)</Label>
+                <Input
+                  id="svc-summary"
+                  className="h-11"
+                  placeholder="Shown on service cards (1–2 concise lines)"
+                  aria-invalid={Boolean(errors.summary)}
+                  {...register("summary")}
+                />
+                {errors.summary ? (
+                  <p
+                    className="text-xs font-medium text-destructive"
+                    role="alert"
+                  >
+                    {errors.summary.message}
+                  </p>
+                ) : null}
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="svc-desc">Full description</Label>
+                <Textarea
+                  id="svc-desc"
+                  rows={4}
+                  placeholder="Describe what the client receives during this treatment..."
+                  aria-invalid={Boolean(errors.description)}
+                  {...register("description")}
+                />
+                {errors.description ? (
+                  <p
+                    className="text-xs font-medium text-destructive"
+                    role="alert"
+                  >
+                    {errors.description.message}
+                  </p>
+                ) : null}
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="svc-highlights">Highlights (optional)</Label>
+                <Textarea
+                  id="svc-highlights"
+                  rows={3}
+                  placeholder={"One highlight per line\ne.g. Organic cotton thread"}
+                  {...register("highlightsText")}
+                />
+                <p className="text-xs text-muted-foreground">
+                  Enter one highlight per line.
+                </p>
+              </div>
+            </div>
+
+            {/* Treatment Steps */}
+            <div className="space-y-4 border-t border-border pt-6">
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-xs font-medium tracking-wider text-muted-foreground uppercase">
+                  What to expect (optional)
+                </p>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="xs"
+                  shape="pill"
+                  onClick={() => appendStep({ title: "", detail: "" })}
+                >
+                  <PlusIcon className="size-3.5" aria-hidden="true" />
+                  <span>Add step</span>
+                </Button>
+              </div>
+
+              {stepFields.length === 0 ? (
+                <p className="text-xs text-muted-foreground">
+                  No steps added yet. Add steps to explain the appointment flow.
+                </p>
+              ) : (
+                <div className="space-y-3">
+                  {stepFields.map((field, index) => (
+                    <div
+                      key={field.id}
+                      className="space-y-2.5 rounded-xl bg-surface-subtle p-3.5"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-medium text-muted-foreground tabular-nums">
+                          Step {String(index + 1).padStart(2, "0")}
+                        </span>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon-xs"
+                          aria-label={`Remove step ${index + 1}`}
+                          onClick={() => removeStep(index)}
+                        >
+                          <Trash2Icon
+                            className="size-3.5 text-destructive"
+                            aria-hidden="true"
+                          />
+                        </Button>
+                      </div>
+                      <Input
+                        placeholder="Step title (e.g. Consultation)"
+                        className="h-10 bg-card"
+                        {...register(`steps.${index}.title`)}
+                      />
+                      <Textarea
+                        rows={2}
+                        placeholder="Short explanation of this step..."
+                        className="bg-card"
+                        {...register(`steps.${index}.detail`)}
+                      />
+                    </div>
                   ))}
-                </SelectContent>
-              </Select>
-              {errors.category ? (
-                <p className="text-xs font-medium text-destructive" role="alert">
-                  {errors.category.message}
-                </p>
-              ) : null}
+                </div>
+              )}
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+            {/* Preparation & Tags */}
+            <div className="space-y-4 border-t border-border pt-6">
+              <p className="text-xs font-medium tracking-wider text-muted-foreground uppercase">
+                Preparation &amp; Tags
+              </p>
+
               <div className="space-y-2">
-                <Label htmlFor="svc-price">Price (USD)</Label>
-                <Input
-                  id="svc-price"
-                  type="number"
-                  min={1}
-                  step="0.01"
-                  className="h-11 tabular-nums"
-                  aria-invalid={Boolean(errors.price)}
-                  {...register("price", { valueAsNumber: true })}
+                <Label htmlFor="svc-prep">Before your visit (optional)</Label>
+                <Textarea
+                  id="svc-prep"
+                  rows={2}
+                  placeholder="e.g. Arrive with clean, dry hair and no heavy styling products."
+                  aria-invalid={Boolean(errors.prepNotes)}
+                  {...register("prepNotes")}
                 />
-                {errors.price ? (
+                {errors.prepNotes ? (
                   <p
                     className="text-xs font-medium text-destructive"
                     role="alert"
                   >
-                    {errors.price.message}
+                    {errors.prepNotes.message}
                   </p>
                 ) : null}
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="svc-duration">Duration (min)</Label>
+                <Label htmlFor="svc-tags">Tags (optional)</Label>
                 <Input
-                  id="svc-duration"
-                  type="number"
-                  min={5}
-                  step={5}
-                  className="h-11 tabular-nums"
-                  aria-invalid={Boolean(errors.duration)}
-                  {...register("duration", { valueAsNumber: true })}
+                  id="svc-tags"
+                  className="h-11"
+                  placeholder="balayage, gloss, toner, highlights"
+                  {...register("tagsText")}
                 />
-                {errors.duration ? (
-                  <p
-                    className="text-xs font-medium text-destructive"
-                    role="alert"
-                  >
-                    {errors.duration.message}
-                  </p>
+                <p className="text-xs text-muted-foreground">
+                  Separate tags with commas.
+                </p>
+                {tagsTextValue
+                  .split(",")
+                  .map((tag) => tag.trim())
+                  .filter(Boolean).length > 0 ? (
+                  <div className="flex flex-wrap gap-1.5 pt-1">
+                    {tagsTextValue
+                      .split(",")
+                      .map((tag) => tag.trim())
+                      .filter(Boolean)
+                      .map((tag) => (
+                        <span
+                          key={tag}
+                          className="rounded-full bg-surface-subtle px-2.5 py-1 text-xs font-medium text-muted-foreground capitalize"
+                        >
+                          {tag}
+                        </span>
+                      ))}
+                  </div>
                 ) : null}
               </div>
             </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="svc-desc">Description</Label>
-              <Textarea
-                id="svc-desc"
-                rows={4}
-                placeholder="Describe what the client receives during this treatment..."
-                aria-invalid={Boolean(errors.description)}
-                {...register("description")}
-              />
-              {errors.description ? (
-                <p className="text-xs font-medium text-destructive" role="alert">
-                  {errors.description.message}
-                </p>
-              ) : null}
-            </div>
-
-            <div className="grid grid-cols-2 gap-4 rounded-xl bg-surface-subtle p-4">
-              <label className="flex items-center justify-between gap-2 text-sm font-medium text-primary">
-                <span>Active</span>
-                <Switch
-                  checked={statusValue === "active"}
-                  onCheckedChange={(checked) =>
-                    setValue("status", checked ? "active" : "inactive")
-                  }
-                />
-              </label>
-              <label className="flex items-center justify-between gap-2 text-sm font-medium text-primary">
-                <span>Featured</span>
-                <Switch
-                  checked={Boolean(featuredValue)}
-                  onCheckedChange={(checked) =>
-                    setValue("isFeatured", Boolean(checked))
-                  }
-                />
-              </label>
-            </div>
-
-            <div className="mt-auto flex items-center justify-end gap-3 pt-4">
-              <Button
-                type="button"
-                variant="outline"
-                shape="pill"
-                onClick={() => setSheetOpen(false)}
-              >
-                Cancel
-              </Button>
-              <Button
-                type="submit"
-                size="lg"
-                shape="pill"
-                disabled={isSubmitting || uploading}
-              >
-                {isSubmitting ? (
-                  <>
-                    <Loader2Icon
-                      className="size-4 animate-spin"
-                      aria-hidden="true"
-                    />
-                    <span>Saving...</span>
-                  </>
-                ) : editing ? (
-                  "Save changes"
-                ) : (
-                  "Create service"
-                )}
-              </Button>
+            {/* Visibility */}
+            <div className="space-y-3 border-t border-border pt-6">
+              <p className="text-xs font-medium tracking-wider text-muted-foreground uppercase">
+                Visibility
+              </p>
+              <div className="grid grid-cols-2 gap-4 rounded-xl bg-surface-subtle p-4">
+                <label className="flex items-center justify-between gap-2 text-sm font-medium text-primary">
+                  <span>Active</span>
+                  <Switch
+                    checked={statusValue === "active"}
+                    onCheckedChange={(checked) =>
+                      setValue("status", checked ? "active" : "inactive")
+                    }
+                  />
+                </label>
+                <label className="flex items-center justify-between gap-2 text-sm font-medium text-primary">
+                  <span>Featured</span>
+                  <Switch
+                    checked={Boolean(featuredValue)}
+                    onCheckedChange={(checked) =>
+                      setValue("isFeatured", Boolean(checked))
+                    }
+                  />
+                </label>
+              </div>
             </div>
           </form>
+
+          {/* Sticky Footer */}
+          <div className="flex items-center justify-end gap-3 border-t border-border bg-background/95 px-6 py-4 backdrop-blur-sm">
+            <Button
+              type="button"
+              variant="outline"
+              shape="pill"
+              onClick={() => setSheetOpen(false)}
+            >
+              Cancel
+            </Button>
+            <Button
+              type="submit"
+              form="service-form"
+              size="lg"
+              shape="pill"
+              disabled={isSubmitting || uploading}
+            >
+              {isSubmitting ? (
+                <>
+                  <Loader2Icon
+                    className="size-4 animate-spin"
+                    aria-hidden="true"
+                  />
+                  <span>Saving...</span>
+                </>
+              ) : editing ? (
+                "Save changes"
+              ) : (
+                "Create service"
+              )}
+            </Button>
+          </div>
         </SheetContent>
       </Sheet>
 

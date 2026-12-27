@@ -47,13 +47,13 @@ export const AUTH_NAV_LINKS = [
   { label: "Get started", href: "/register" },
 ] as const
 
-export interface ServiceCategoryPillar {
+export interface ServiceCategory {
   name: string
   slug: string
   subtitle: string
 }
 
-export const SERVICE_CATEGORIES: readonly ServiceCategoryPillar[] = [
+export const SERVICE_CATEGORIES: readonly ServiceCategory[] = [
   {
     name: "Hair",
     slug: "Hair",
