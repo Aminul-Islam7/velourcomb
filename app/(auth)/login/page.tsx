@@ -19,19 +19,27 @@ export default async function LoginPage() {
 
   return (
     <div className="grid min-h-[calc(100svh-4rem)] lg:grid-cols-2">
-      <div className="hidden flex-col justify-between bg-surface-subtle p-12 lg:flex xl:p-16">
-        <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">
-          SoHo flagship studio open Tuesday through Sunday, 10:00 AM to 9:00 PM.
-        </p>
-        <div className="space-y-5">
-          <h2 className="font-display text-6xl leading-[0.95] font-semibold tracking-[-0.03em] text-primary xl:text-7xl">
-            Unhurried craft, booked on your time.
-          </h2>
-          <p className="max-w-md text-base leading-relaxed text-muted-foreground">
-            Request your treatment slot in seconds, receive studio confirmation,
-            and check out securely with Stripe.
-          </p>
-        </div>
+      <div className="relative hidden flex-col justify-end overflow-hidden bg-surface-subtle p-12 lg:flex xl:p-16">
+        <img
+          src="/images/login-day.jpg"
+          alt="Stylist blow-drying a guest's hair inside Velour & Comb in daylight"
+          className="absolute inset-0 block h-full w-full object-cover dark:hidden"
+        />
+        <img
+          src="/images/login-night.jpg"
+          alt="Stylist blow-drying a guest's hair inside Velour & Comb in warm evening light"
+          className="absolute inset-0 hidden h-full w-full object-cover dark:block"
+        />
+        <div
+          className="auth-photo-veil pointer-events-none absolute inset-0"
+          aria-hidden="true"
+        />
+
+        <h2 className="relative z-10 font-display text-6xl leading-[0.95] font-semibold tracking-[-0.03em] text-primary xl:text-7xl 2xl:text-[5rem]">
+          Unhurried craft,
+          <br />
+          booked on your time.
+        </h2>
       </div>
 
       <div className="flex items-center justify-center px-6 py-16 sm:px-10">

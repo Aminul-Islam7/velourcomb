@@ -18,24 +18,31 @@ export default async function RegisterPage() {
 
   return (
     <div className="grid min-h-[calc(100svh-4rem)] lg:grid-cols-2">
-      <div className="flex items-center justify-center px-6 py-16 sm:px-10">
-        <RegisterForm />
+      <div className="relative hidden flex-col justify-end overflow-hidden bg-surface-subtle p-12 lg:flex xl:p-16">
+        <img
+          src="/images/register-day.jpg"
+          alt="Velour & Comb spa and salon interior in daylight"
+          className="absolute inset-0 block h-full w-full object-cover dark:hidden"
+        />
+        <img
+          src="/images/register-night.jpg"
+          alt="Velour & Comb spa and salon interior in warm evening light"
+          className="absolute inset-0 hidden h-full w-full object-cover dark:block"
+        />
+        <div
+          className="auth-photo-veil pointer-events-none absolute inset-0"
+          aria-hidden="true"
+        />
+
+        <h2 className="relative z-10 font-display text-6xl leading-[0.95] font-semibold tracking-[-0.03em] text-primary xl:text-7xl 2xl:text-[5rem]">
+          Your salon calendar,
+          <br />
+          thoughtfully quiet.
+        </h2>
       </div>
 
-      <div className="hidden flex-col justify-between bg-surface-subtle p-12 lg:flex xl:p-16">
-        <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">
-          Six curated treatment pillars from precision cuts to restorative body
-          rituals.
-        </p>
-        <div className="space-y-5">
-          <h2 className="font-display text-6xl leading-[0.95] font-semibold tracking-[-0.03em] text-primary xl:text-7xl">
-            Your salon calendar, thoughtfully quiet.
-          </h2>
-          <p className="max-w-md text-base leading-relaxed text-muted-foreground">
-            Create your account in a moment. You can add an optional profile
-            photo on the next step.
-          </p>
-        </div>
+      <div className="flex items-center justify-center px-6 py-16 sm:px-10">
+        <RegisterForm />
       </div>
     </div>
   )

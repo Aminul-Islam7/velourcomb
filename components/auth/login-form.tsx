@@ -56,7 +56,7 @@ export function LoginForm() {
     if (user?.isBlocked) {
       await authClient.signOut()
       setFormError(
-        "Your account is currently restricted. Contact the studio concierge for assistance."
+        "Your account is currently restricted. Contact our salon concierge for assistance."
       )
       return
     }
@@ -92,7 +92,7 @@ export function LoginForm() {
   return (
     <div className="mx-auto w-full max-w-md space-y-8">
       <div className="space-y-3">
-        <h1 className="font-display text-5xl leading-[0.98] font-semibold tracking-[-0.02em] text-primary sm:text-6xl">
+        <h1 className="font-display text-4xl leading-[1.04] font-semibold tracking-[-0.02em] text-primary sm:text-[2.75rem]">
           Welcome back
         </h1>
         <p className="text-base leading-relaxed text-muted-foreground">

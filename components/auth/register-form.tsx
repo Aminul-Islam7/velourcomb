@@ -84,11 +84,11 @@ export function RegisterForm() {
   return (
     <div className="mx-auto w-full max-w-md space-y-8">
       <div className="space-y-3">
-        <h1 className="font-display text-5xl leading-[0.98] font-semibold tracking-[-0.02em] text-primary sm:text-6xl">
+        <h1 className="font-display text-4xl leading-[1.04] font-semibold tracking-[-0.02em] text-primary sm:text-[2.75rem]">
           Create your account
         </h1>
         <p className="text-base leading-relaxed text-muted-foreground">
-          Reserve treatments online, track studio confirmations, and manage your
+          Reserve treatments online, track salon confirmations, and manage your
           salon history in one place.
         </p>
       </div>

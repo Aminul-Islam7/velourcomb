@@ -70,7 +70,7 @@ export function RegisterPhotoStep({
           Add a profile photo
         </h1>
         <p className="text-base leading-relaxed text-muted-foreground">
-          Welcome, {initialName}. Upload an optional photo so our studio team
+          Welcome, {initialName}. Upload an optional photo so our salon team
           recognizes you at check-in. You can update this anytime in your
           profile.
         </p>
