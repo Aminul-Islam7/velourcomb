@@ -138,8 +138,8 @@ export function DashboardShell({
               className={cn(
                 "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-ring",
                 active
-                  ? "bg-card text-primary shadow-ambient"
-                  : "text-muted-foreground hover:bg-card/60 hover:text-primary"
+                  ? "bg-card text-primary shadow-ambient dark:bg-foreground/10"
+                  : "text-muted-foreground hover:bg-card/60 hover:text-primary dark:hover:bg-foreground/5"
               )}
             >
               <Icon
