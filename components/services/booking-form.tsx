@@ -21,6 +21,7 @@ import {
   getAvailableSlotStarts,
   getSlotGroup,
   getTodayDateString,
+  isSlotInPast,
 } from "@/lib/format"
 import { bookingSchema, type BookingInput } from "@/lib/schemas/booking"
 import type { Service } from "@/lib/types/api"
@@ -118,10 +119,14 @@ export function BookingForm({
   }, [selectedDate, service.duration, userRole])
 
   React.useEffect(() => {
-    if (selectedSlot && bookedSlots.has(selectedSlot)) {
+    if (
+      selectedSlot &&
+      (bookedSlots.has(selectedSlot) ||
+        isSlotInPast(selectedDate, selectedSlot))
+    ) {
       setValue("timeSlot", undefined as unknown as BookingInput["timeSlot"])
     }
-  }, [bookedSlots, selectedSlot, setValue])
+  }, [bookedSlots, selectedDate, selectedSlot, setValue])
 
   async function onSubmit(values: BookingInput) {
     setSubmitError(null)
@@ -248,7 +253,9 @@ export function BookingForm({
     )
   }
 
-  const openCount = validSlots.filter((slot) => !bookedSlots.has(slot)).length
+  const openCount = validSlots.filter(
+    (slot) => !bookedSlots.has(slot) && !isSlotInPast(selectedDate, slot)
+  ).length
 
   return (
     <form
@@ -329,12 +336,14 @@ export function BookingForm({
                 <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
                   {slots.map((slot) => {
                     const isBooked = bookedSlots.has(slot)
+                    const isPast = isSlotInPast(selectedDate, slot)
+                    const isUnavailable = isBooked || isPast
                     const isSelected = selectedSlot === slot
                     return (
                       <button
                         key={slot}
                         type="button"
-                        disabled={isBooked || slotsLoading}
+                        disabled={isUnavailable || slotsLoading}
                         aria-pressed={isSelected}
                         onClick={() =>
                           setValue("timeSlot", slot as BookingInput["timeSlot"], {
@@ -346,9 +355,9 @@ export function BookingForm({
                           isSelected &&
                             "bg-primary text-primary-foreground shadow-ambient",
                           !isSelected &&
-                            !isBooked &&
+                            !isUnavailable &&
                             "bg-background text-foreground hover:bg-velour-200/75 dark:hover:bg-velour-800",
-                          isBooked &&
+                          isUnavailable &&
                             "cursor-not-allowed bg-background/45 text-muted-foreground/55 line-through"
                         )}
                       >

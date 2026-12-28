@@ -109,6 +109,19 @@ export function formatTimeRange(startSlot: string, duration: number): string {
   return `${startSlot} – ${formatMinutesToTimeSlot(start + duration)}`
 }
 
+export function isSlotInPast(dateString: string, slot: string): boolean {
+  const today = getTodayDateString()
+  if (dateString < today) return true
+  if (dateString > today) return false
+
+  const slotMinutes = parseTimeSlotToMinutes(slot)
+  if (slotMinutes === null) return false
+
+  const now = new Date()
+  const nowMinutes = now.getHours() * 60 + now.getMinutes()
+  return slotMinutes <= nowMinutes
+}
+
 export function getSlotGroup(slot: string): "Morning" | "Afternoon" | "Evening" {
   const match = /^(\d+):(\d+)\s(AM|PM)$/.exec(slot)
   if (!match) return "Afternoon"
