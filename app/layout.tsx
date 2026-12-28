@@ -72,12 +72,22 @@ export const metadata: Metadata = {
       "Tailored hair craft, clinical skincare, and unhurried body rituals — booked online on your schedule.",
     type: "website",
     siteName: "Velour & Comb",
+    images: [
+      {
+        url: "/images/og-image.jpg?v=2",
+        width: 1200,
+        height: 630,
+        type: "image/jpeg",
+        alt: "Velour & Comb — Salon & Wellness Booking",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     title: "Velour & Comb — Salon & Wellness Booking",
     description:
       "Tailored hair craft, clinical skincare, and unhurried body rituals — booked online on your schedule.",
+    images: ["/images/og-image.jpg?v=2"],
   },
 }
 
