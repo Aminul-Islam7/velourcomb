@@ -71,7 +71,6 @@ export default async function HomePage() {
     loadHomeServices(),
     getServerSession(),
   ])
-  const heroImageService = featured[0] ?? services[0] ?? null
   const dashboardHref = session?.user
     ? session.user.role === "admin"
       ? "/dashboard/admin"
@@ -89,10 +88,7 @@ export default async function HomePage() {
     <div className="overflow-x-clip">
       {/* Partial-Fade Background Video Hero */}
       <section className="relative isolate -mt-16 flex min-h-[540px] w-full items-center overflow-hidden bg-background pt-16 pb-8 sm:min-h-[620px] md:-mt-[72px] md:pt-[72px] lg:h-[82svh] lg:max-h-[780px] lg:pb-0">
-        <HeroVideo
-          src="/videos/salon-hero-loop-pingpong.mp4"
-          poster={heroImageService?.image}
-        />
+        <HeroVideo src="/videos/salon-hero-loop-pingpong.mp4" />
 
         <div
           className="pointer-events-none absolute -inset-1 hero-video-veil"
