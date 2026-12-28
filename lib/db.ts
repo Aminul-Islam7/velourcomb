@@ -2,6 +2,7 @@ import { MongoClient } from "mongodb"
 
 const globalForMongo = globalThis as typeof globalThis & {
   __velourMongoClient?: MongoClient
+  __velourMongoConnectPromise?: Promise<MongoClient>
 }
 
 export function getMongoClient(): MongoClient {
@@ -11,10 +12,24 @@ export function getMongoClient(): MongoClient {
   }
 
   if (!globalForMongo.__velourMongoClient) {
-    globalForMongo.__velourMongoClient = new MongoClient(uri)
+    globalForMongo.__velourMongoClient = new MongoClient(uri, {
+      maxIdleTimeMS: 10000,
+      serverSelectionTimeoutMS: 5000,
+    })
   }
 
   return globalForMongo.__velourMongoClient
+}
+
+export async function ensureMongoConnected(): Promise<MongoClient> {
+  const client = getMongoClient()
+  if (!globalForMongo.__velourMongoConnectPromise) {
+    globalForMongo.__velourMongoConnectPromise = client.connect().catch((err) => {
+      globalForMongo.__velourMongoConnectPromise = undefined
+      throw err
+    })
+  }
+  return globalForMongo.__velourMongoConnectPromise
 }
 
 export function getMongoDb() {
