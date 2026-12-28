@@ -49,6 +49,9 @@ const geistMono = localFont({
 })
 
 export const metadata: Metadata = {
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_APP_URL || "https://velourcomb.vercel.app"
+  ),
   title: {
     default: "Velour & Comb — Salon & Wellness Booking",
     template: "%s | Velour & Comb",
@@ -69,6 +72,12 @@ export const metadata: Metadata = {
       "Tailored hair craft, clinical skincare, and unhurried body rituals — booked online on your schedule.",
     type: "website",
     siteName: "Velour & Comb",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Velour & Comb — Salon & Wellness Booking",
+    description:
+      "Tailored hair craft, clinical skincare, and unhurried body rituals — booked online on your schedule.",
   },
 }
 
